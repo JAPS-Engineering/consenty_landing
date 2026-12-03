@@ -128,7 +128,7 @@ const MODULES = [{
 const NORMATIVA_ROWS = [{
   title: 'Ley 21.719 — nuevo marco de protección de datos personales',
   topics: ['Vigencia'],
-  date: '1 dic 2026'
+  date: '15 oct 2027'
 }, {
   title: 'Agencia de Protección de Datos Personales (APDP): facultades',
   topics: ['Fiscalización'],

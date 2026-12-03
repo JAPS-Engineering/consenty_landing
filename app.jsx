@@ -61,7 +61,7 @@ function CheckRow({ children, last = false }) {
  * Content
  * ------------------------------------------------------------------ */
 
-const DEADLINE = new Date('2026-12-01T00:00:00');
+const DEADLINE = new Date('2027-10-15T00:00:00');
 
 /** /demo/ opens on the interactive product demo; the booking form is its last section. */
 const BOOKING = { hash: 'agendar' };
@@ -127,7 +127,7 @@ const NORMATIVA_ROWS = [
 ];
 
 const RECURSOS = [
-  { title: 'Checklist: llegar en regla al 1 de diciembre', topics: ['Normativa'], date: 'Ago 2026' },
+  { title: 'Checklist: llegar en regla al 15 de octubre de 2027', topics: ['Normativa'], date: 'Ago 2026' },
   { title: 'Cómo reemplazar casillas pre-marcadas sin perder conversión', topics: ['Consentimiento'], date: 'Ago 2026' },
   { title: 'Responder una solicitud BARCOP en menos de 30 días', topics: ['Derechos BARCOP'], date: 'Jul 2026' },
   { title: 'Del Excel al registro único: migrar consentimientos existentes', topics: ['Implementación'], date: 'Jul 2026' },
@@ -395,9 +395,9 @@ function DeadlineBar({ onNavigate }) {
         ...SHELL, position: 'relative', padding: '8px clamp(44px,8vw,64px)', minHeight: 36,
         display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: '6px 14px'
       }}>
-        <MonoLabel tone="ink" style={{ fontSize: 12 }}>1 dic 2026</MonoLabel>
+        <MonoLabel tone="ink" style={{ fontSize: 12 }}>15 oct 2027</MonoLabel>
         <span style={{ fontSize: 13.5, lineHeight: 1.35, color: 'var(--color-ink)', textWrap: 'pretty' }}>
-          La Ley 21.719 de protección de datos personales entra en vigencia el 1 de diciembre.
+          La Ley 21.719 de protección de datos personales entra en vigencia el 15 de octubre de 2027.
         </span>
         <span
           role="timer"
@@ -1187,7 +1187,7 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center',
           gap: '8px 24px', marginTop: 32, fontSize: 14, color: 'var(--text-tertiary)'
         }}>
-          <span>Quedan {daysLeft} días para el 1 de diciembre</span>
+          <span>Quedan {daysLeft} días para el 15 de octubre de 2027</span>
           <span style={{ color: 'var(--border-default)' }}>·</span>
           <span>Implementación en 4 semanas</span>
           <span style={{ color: 'var(--border-default)' }}>·</span>
@@ -1671,7 +1671,7 @@ function ChecklistCard({ daysLeft }) {
       flex: '1 1 320px', minWidth: 0, background: 'var(--surface-wash-indigo)',
       borderRadius: 'var(--radius-lg)', padding: 'clamp(24px,3vw,40px)'
     }}>
-      <MonoLabel tone="indigo">Checklist 1 dic</MonoLabel>
+      <MonoLabel tone="indigo">Checklist 15 oct</MonoLabel>
       <h3 className="cns-card-heading" style={{ margin: '16px 0 0', fontSize: 'clamp(24px,2.6vw,32px)' }}>
         Quedan {daysLeft} días
       </h3>

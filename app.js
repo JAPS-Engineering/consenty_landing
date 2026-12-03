@@ -80,7 +80,7 @@ function CheckRow({
     }
   }, "\u2713"), React.createElement("span", null, children));
 }
-const DEADLINE = new Date('2026-12-01T00:00:00');
+const DEADLINE = new Date('2027-10-15T00:00:00');
 const BOOKING = {
   hash: 'agendar'
 };
@@ -147,7 +147,7 @@ const NORMATIVA_ROWS = [{
   date: 'Ago 2026'
 }];
 const RECURSOS = [{
-  title: 'Checklist: llegar en regla al 1 de diciembre',
+  title: 'Checklist: llegar en regla al 15 de octubre de 2027',
   topics: ['Normativa'],
   date: 'Ago 2026'
 }, {
@@ -394,14 +394,14 @@ function DeadlineBar({
     style: {
       fontSize: 12
     }
-  }, "1 dic 2026"), React.createElement("span", {
+  }, "15 oct 2027"), React.createElement("span", {
     style: {
       fontSize: 13.5,
       lineHeight: 1.35,
       color: 'var(--color-ink)',
       textWrap: 'pretty'
     }
-  }, "La Ley 21.719 de protecci\xF3n de datos personales entra en vigencia el 1 de diciembre."), React.createElement("span", {
+  }, "La Ley 21.719 de protecci\xF3n de datos personales entra en vigencia el 15 de octubre de 2027."), React.createElement("span", {
     role: "timer",
     "aria-label": `Quedan ${days} días, ${hours} horas, ${minutes} minutos y ${seconds} segundos`,
     style: {
@@ -1469,7 +1469,7 @@ function HomeScreen({
       fontSize: 14,
       color: 'var(--text-tertiary)'
     }
-  }, React.createElement("span", null, "Quedan ", daysLeft, " d\xEDas para el 1 de diciembre"), React.createElement("span", {
+  }, React.createElement("span", null, "Quedan ", daysLeft, " d\xEDas para el 15 de octubre de 2027"), React.createElement("span", {
     style: {
       color: 'var(--border-default)'
     }
@@ -2059,7 +2059,7 @@ function ChecklistCard({
     }
   }, React.createElement(MonoLabel, {
     tone: "indigo"
-  }, "Checklist 1 dic"), React.createElement("h3", {
+  }, "Checklist 15 oct"), React.createElement("h3", {
     className: "cns-card-heading",
     style: {
       margin: '16px 0 0',

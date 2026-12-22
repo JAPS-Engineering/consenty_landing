@@ -19,7 +19,7 @@
       "path": "/plataforma/",
       "nav": "Plataforma",
       "title": "Plataforma — Consenty",
-      "description": "El registro único de consentimientos de Consenty: captura en web, e-commerce y canales offline, con sello de tiempo, versión de términos y hash de evidencia."
+      "description": "El registro único de consentimientos de Consenty: captura en tus sitios web con widget, integraciones de formulario y API, con sello de tiempo, versión de términos y hash de evidencia."
     },
     "modulos": {
       "path": "/modulos/",
@@ -43,7 +43,7 @@
       "path": "/implementacion/",
       "nav": "Implementación",
       "title": "Implementación — Consenty",
-      "description": "Cuatro semanas de diagnóstico, configuración, integración por API y despliegue: portal BARCOP activo, panel DPO operativo y primer expediente exportado."
+      "description": "Implementación acompañada por el equipo de Consenty: diagnóstico, configuración, integración por API y despliegue, con portal BARCOP activo, panel DPO operativo y primer expediente exportado."
     },
     "demo": {
       "path": "/demo/",

@@ -87,7 +87,7 @@ const softwareApplication = {
   description: pages[HOME].description,
   publisher: { '@id': abs('/#organization') },
   featureList: [
-    'Captura de consentimiento en web, e-commerce, app y canales offline',
+    'Captura de consentimiento en sitios web con widget, integraciones de formulario y API',
     'Sello de tiempo, versión de términos y hash de evidencia por captura',
     'Panel DPO con supervisión de consentimientos, alertas y plazos',
     'Portal de titulares para los seis derechos BARCOP',

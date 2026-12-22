@@ -13,7 +13,6 @@ const { useState, useEffect, useMemo, useCallback, useRef, Fragment } = React;
 const DS = window.Consenty || {};
 const {
   Wordmark, Button, Icon,
-  FooterNewsletter,
   BlogFilterChip, ResearchTable, Input,
   CapabilityCard, DarkFeatureBand, ProductCard
 } = DS;
@@ -83,25 +82,11 @@ const ROUTES = NAV.map(([r]) => r).concat('demo', 'verificacion');
 const SEO = (window.CONSENTY_SEO && window.CONSENTY_SEO.pages) || {};
 const SITE = (window.CONSENTY_SEO && window.CONSENTY_SEO.site) || {};
 
-const CLIENT_NAMES = [
-  { name: 'Andesbank' },
-  { name: 'Vitalis' },
-  { name: 'Nortec' },
-  { name: 'Grupo Araucaria' },
-  {
-    name: 'Lumisreg',
-    height: 64,
-    src: 'https://lh7-us.googleusercontent.com/sitesv-images-rt/AMxu72tiJzwppdKX__4lX88B3wJ2ohWrdrCRBeN2orTuo5OWH1V3IC4kR44ij_UWjuRTrnpYj6yfVZiwsP2TFMyaHv5ENasCNofPSQFq61QSoAaEXXy1BaLMMKXFfo4hLbuwonhzVrKsJhSz8Y9NPZm9sZ30K81u97o2lo4fx1nnjmKa6pVY9QcWALtcM5gGqXk=w16383'
-  },
-  { name: 'Cimar' },
-  { name: 'JAPS', src: '/assets/partners/japs-wordmark.svg' }
-];
-
 const MODULES = [
   {
     name: 'Captura integrada',
-    description: 'Conectores y APIs livianas en cada punto donde tu empresa interactúa con las personas.',
-    bullets: ['Widget web y centro de preferencias', 'Conectores CRM, e-commerce y offline', 'Sello de tiempo, versión y hash'],
+    description: 'Widget, integraciones de formulario y API en los sitios web donde tu empresa pide datos.',
+    bullets: ['Widget web con código de verificación', 'Integraciones de formulario, webhooks y API', 'Sello de tiempo, versión y hash'],
     ctaLabel: 'Ver captura', anchor: 'captura'
   },
   {
@@ -130,18 +115,17 @@ const RECURSOS = [
   { title: 'Checklist: llegar en regla al 15 de octubre de 2027', topics: ['Normativa'], date: 'Ago 2026' },
   { title: 'Cómo reemplazar casillas pre-marcadas sin perder conversión', topics: ['Consentimiento'], date: 'Ago 2026' },
   { title: 'Responder una solicitud BARCOP en menos de 30 días', topics: ['Derechos BARCOP'], date: 'Jul 2026' },
-  { title: 'Del Excel al registro único: migrar consentimientos existentes', topics: ['Implementación'], date: 'Jul 2026' },
   { title: 'Qué exige la APDP en un expediente de evidencia', topics: ['Normativa'], date: 'Jun 2026' },
   { title: 'Plantilla de finalidades y bases de licitud para retail', topics: ['Consentimiento'], date: 'Jun 2026' },
-  { title: 'Integrar el widget de captura en un checkout en 30 minutos', topics: ['Implementación'], date: 'May 2026' }
+  { title: 'Integrar el widget de captura en un formulario web', topics: ['Implementación'], date: 'May 2026' }
 ];
 
 const RECURSO_FILTERS = ['Todo', 'Normativa', 'Consentimiento', 'Derechos BARCOP', 'Implementación'];
 
 const PILARES = [
-  ['01', 'Cumplimiento legal out-of-the-box', 'El motor gestiona todo el ecosistema de derechos ARCOP+ —acceso, rectificación, cancelación, oposición, portabilidad y bloqueo— de forma automatizada. Se encarga de la parte compleja que la ley exige, para que tu empresa cumpla sin volverse experta legal.'],
-  ['02', 'Gestión dinámica de datos', 'En lugar de guardar archivos estáticos, el sistema usa registros estructurados en JSON/XML. Eso permite generar comprobantes on-demand al instante, con la certeza de que el documento refleja siempre la realidad del consentimiento en la base de datos.'],
-  ['03', 'Accesible para toda empresa', 'Pensado para el universo de empresas que no tienen grandes departamentos de TI. Con widgets simples y APIs livianas, cualquier negocio integra una capa de cumplimiento rápidamente.']
+  ['01', 'Derechos de titulares con sus plazos', 'Consenty gestiona las solicitudes de derechos —acceso, rectificación, supresión, oposición, portabilidad y decisiones automatizadas— con los plazos legales, prórroga, bloqueo y recordatorios. Cada respuesta emite un documento PDF verificable con código QR.'],
+  ['02', 'Gestión dinámica de datos', 'En lugar de guardar archivos estáticos, el sistema usa registros estructurados, encadenados por hash y exportables en CSV, JSON y XML. Los comprobantes se generan on-demand desde el registro, así que reflejan siempre el estado real del consentimiento.'],
+  ['03', 'Accesible para toda empresa', 'Pensado para empresas que no tienen grandes departamentos de TI. Un widget que se pega en el formulario, webhooks firmados y una API liviana bastan para integrar la captura en un sitio web.']
 ];
 
 const RIESGOS = [
@@ -151,11 +135,11 @@ const RIESGOS = [
   ['Registro público', 'Registro de sancionados', 'Inscripción en el Registro Nacional de Sanciones de la APDP, afectando la confianza comercial.']
 ];
 
-const SEMANAS = [
-  ['Semana 1', 'Diagnóstico', 'Mapeo de los puntos de captura de datos existentes y de las bases de licitud vigentes.', 'Entregable: inventario de puntos de captura y brechas priorizadas.'],
-  ['Semana 2', 'Configuración', 'Setup de Consenty, finalidades, versiones de términos y reglas de consentimiento.', 'Entregable: ambiente configurado y textos de consentimiento aprobados por legal.'],
-  ['Semana 3', 'Integración', 'Conexión vía API y webhooks en los sistemas del cliente: web, e-commerce, CRM.', 'Entregable: capturas en producción con sello de tiempo y hash de evidencia.'],
-  ['Semana 4', 'Despliegue', 'Portal BARCOP activo para titulares y capacitación al DPO o equipo legal.', 'Entregable: portal público, panel DPO operativo y primer expediente exportado.']
+const ETAPAS = [
+  ['Etapa 1', 'Diagnóstico', 'Mapeo de los puntos de captura de datos existentes y de las bases de licitud vigentes.', 'Entregable: inventario de puntos de captura y pendientes priorizados.'],
+  ['Etapa 2', 'Configuración', 'Setup de Consenty, finalidades, versiones de términos y reglas de consentimiento.', 'Entregable: ambiente configurado y textos de consentimiento aprobados por legal.'],
+  ['Etapa 3', 'Integración', 'Instalación del widget en tus formularios web y conexión con tus sistemas por webhooks firmados y API.', 'Entregable: capturas en producción con sello de tiempo y hash de evidencia.'],
+  ['Etapa 4', 'Despliegue', 'Portal BARCOP activo para titulares y capacitación al DPO o equipo legal.', 'Entregable: portal público, panel DPO operativo y primer expediente exportado.']
 ];
 
 /* The booking form. `name` is the key the app's API expects
@@ -166,7 +150,7 @@ const DEMO_FIELDS = [
   { name: 'company_name', label: 'Empresa', required: true, max: 255, autoComplete: 'organization' },
   { name: 'contact_email', label: 'Correo corporativo', type: 'email', required: true, max: 254, autoComplete: 'email' },
   { name: 'job_title', label: 'Cargo', max: 120, autoComplete: 'organization-title' },
-  { name: 'capture_channels', label: '¿Dónde capturas datos hoy?', as: 'textarea', full: true, max: 1000, placeholder: 'Web, e-commerce, sucursal, call center…' }
+  { name: 'capture_channels', label: '¿Dónde capturas datos hoy?', as: 'textarea', full: true, max: 1000, placeholder: 'Sitio web, e-commerce, formularios de contacto…' }
 ];
 
 const FOOTER_COLUMNS = [
@@ -176,12 +160,6 @@ const FOOTER_COLUMNS = [
     ['Portal de titulares', 'modulos'],
     ['Evidencia y auditoría', 'plataforma']
   ]],
-  ['Industrias', [
-    ['Retail y e-commerce', null],
-    ['Banca y seguros', null],
-    ['Salud', null],
-    ['Educación', null]
-  ]],
   ['Recursos', [
     ['Guías y checklists', 'recursos'],
     ['Normativa', 'normativa'],
@@ -189,10 +167,8 @@ const FOOTER_COLUMNS = [
     ['Verificación de formularios', 'verificacion']
   ]],
   ['Empresa', [
-    ['Nosotros', null],
-    ['Seguridad', null],
-    ['Contacto', 'demo', BOOKING],
-    ['Estado del servicio', null]
+    ['Demo interactiva', 'demo'],
+    ['Agendar una reunión', 'demo', BOOKING]
   ]]
 ];
 
@@ -530,10 +506,17 @@ function SiteFooter({ navigate }) {
         display: 'flex', flexWrap: 'wrap', gap: 'clamp(40px,6vw,64px)'
       }}>
         <div style={{ flex: '1 1 320px', minWidth: 0 }}>
-          <FooterNewsletter
-            headline="Novedades y plazos, una vez al mes"
-            legal="Al enviar este formulario aceptas recibir correos de Consenty. Puedes darte de baja cuando quieras."
-          />
+          <MonoLabel tone="soft">Consenty</MonoLabel>
+          <p style={{
+            margin: '20px 0 0', maxWidth: '26ch', fontFamily: 'var(--font-ui)',
+            fontSize: 'var(--text-card-heading-size)', lineHeight: 'var(--text-card-heading-lh)',
+            textWrap: 'balance'
+          }}>
+            Consentimiento a prueba de auditoría
+          </p>
+          <p style={{ margin: '16px 0 0', maxWidth: '44ch', color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.55, textWrap: 'pretty' }}>
+            Gestión de consentimientos y derechos de titulares para la Ley 21.719 de Chile.
+          </p>
         </div>
         <div style={{
           flex: '2 1 480px', minWidth: 0, display: 'grid',
@@ -1110,49 +1093,6 @@ function ModuleGrid() {
   );
 }
 
-/** One mark inside the marquee: a real logo image when `src` is set, otherwise
- *  the plain-text fallback TrustLogoStrip used (no artwork for the invented names). */
-function LogoMarqueeCell({ item, decorative }) {
-  // A logo hosted elsewhere can stop loading (a host that refuses hotlinks, a
-  // moved file). The name in text is the same mark the cells without artwork
-  // already use, and better than a broken-image icon in the strip.
-  const [failed, setFailed] = useState(false);
-  return (
-    <span className="cns-logo-cell" aria-hidden={decorative ? 'true' : undefined}>
-      {item.src && !failed
-        ? <img
-            src={item.src} alt={item.name} className="cns-logo-cell__img"
-            style={item.height ? { height: item.height } : undefined}
-            onError={() => setFailed(true)}
-          />
-        : item.name}
-    </span>
-  );
-}
-
-/** Eyebrow + infinite horizontal marquee of names/logos — same mechanism as the
- *  LogoWall on the japs.ing landing (japs/landing_v3): a duplicated flex
- *  track animated -50%, so the loop's seam is invisible, paused on
- *  hover/focus. */
-function LogoMarquee({ eyebrow, items }) {
-  return (
-    <div style={{ textAlign: 'center', padding: 'clamp(48px,7vw,80px) 0' }}>
-      {eyebrow && (
-        <p className="cns-body-large" style={{ margin: '0 0 40px', color: 'var(--color-ink)' }}>
-          {eyebrow}
-        </p>
-      )}
-      <div className="cns-logo-marquee">
-        <div className="cns-logo-track">
-          {items.map((item) => <LogoMarqueeCell key={item.name} item={item} />)}
-          {/* Second, aria-hidden copy closes the -50% loop seam; decorative, never a link. */}
-          {items.map((item) => <LogoMarqueeCell key={`dup-${item.name}`} item={item} decorative />)}
-        </div>
-      </div>
-    </div>
-  );
-}
-
 /* ------------------------------------------------------------------ *
  * Screen: Inicio
  * ------------------------------------------------------------------ */
@@ -1189,7 +1129,7 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
         }}>
           <span>Quedan {daysLeft} días para el 15 de octubre de 2027</span>
           <span style={{ color: 'var(--border-default)' }}>·</span>
-          <span>Implementación en 4 semanas</span>
+          <span>Implementación acompañada</span>
           <span style={{ color: 'var(--border-default)' }}>·</span>
           <span>Derechos BARCOP completos</span>
         </div>
@@ -1205,14 +1145,7 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
         />
       </Shell>
 
-      <Shell>
-        <LogoMarquee
-          eyebrow="Organizaciones que están preparando su cumplimiento con Consenty (nombres de referencia)"
-          items={CLIENT_NAMES}
-        />
-      </Shell>
-
-      <Shell pad={`0 ${GUTTER} clamp(64px,9vw,120px)`}>
+      <Shell pad={`clamp(64px,9vw,120px) ${GUTTER}`}>
         <h2 className="cns-section-heading" style={{
           margin: 0, maxWidth: '22ch',
           fontSize: 'clamp(30px,4.4vw,48px)', letterSpacing: '-0.025em', textWrap: 'balance'
@@ -1265,7 +1198,7 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
           <CapabilityCard
             icon={<Icon name="file-text" size={28} />}
             title="Expediente exportable"
-            body="Ante una fiscalización de la APDP, el expediente completo de evidencia se exporta en minutos, no en semanas."
+            body="Ante una fiscalización de la APDP, la evidencia sale del registro: exportes en CSV, JSON y XML con su cadena de hash verificable."
             linkLabel="Ver la evidencia"
             href={hrefFor('demo', { search: 'paso=evidencia' })}
           />
@@ -1479,21 +1412,21 @@ function ModulosScreen({ navigate, mobile }) {
               margin: '16px 0 0', maxWidth: '20ch', fontSize: 'clamp(28px,4.2vw,48px)',
               letterSpacing: '-0.025em', textWrap: 'balance'
             }}>
-              Vinculación omnicanal de consentimiento
+              Captura de consentimiento en tus sitios web
             </h2>
             <p className="cns-body-large" style={{
               margin: '24px 0 0', maxWidth: '52ch', color: 'var(--text-secondary)',
               fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
             }}>
-              Consenty se conecta mediante conectores y APIs livianas a los puntos donde tu empresa
-              interactúa con las personas. Cada captura genera un sello de tiempo, versión de términos
+              Consenty se conecta con un widget, integraciones de formulario y una API a los sitios
+              donde tu empresa pide datos. Cada captura genera un sello de tiempo, versión de términos
               y hash de evidencia.
             </p>
             <div style={{ marginTop: 36 }}>
-              <CheckRow>Formulario web y e-commerce (checkout, registros)</CheckRow>
-              <CheckRow>App móvil y centro de preferencias</CheckRow>
-              <CheckRow>Canales offline: sucursal, call center, terreno</CheckRow>
-              <CheckRow last>CRM y plataformas de marketing vía API o webhook</CheckRow>
+              <CheckRow>Widget embebible con código de verificación al correo y captcha</CheckRow>
+              <CheckRow>Integraciones de formulario con comprobante que valida tu servidor</CheckRow>
+              <CheckRow>Webhooks firmados para avisar a tus sistemas</CheckRow>
+              <CheckRow last>API de servidor con llaves para consultar el estado de un consentimiento</CheckRow>
             </div>
             <p className="cns-body" style={{ margin: '28px 0 0', maxWidth: '52ch', color: 'var(--text-secondary)', textWrap: 'pretty' }}>
               En el formulario de al lado ninguna casilla viene marcada, cada permiso se acepta por
@@ -1891,22 +1824,22 @@ function RecursosScreen({ navigate }) {
  * Screen: Implementación
  * ------------------------------------------------------------------ */
 
-/* What weeks 2 to 4 leave running, as the screens the client ends up with. */
+/* What stages 2 to 4 leave running, as the screens the client ends up with. */
 const ENTREGABLES = [
   {
-    key: 'semana-2', icon: 'list-checks', short: 'Semana 2', side: 'Semana 2 · Configuración',
+    key: 'etapa-2', icon: 'list-checks', short: 'Etapa 2', side: 'Etapa 2 · Configuración',
     title: 'Tus datos y permisos, definidos',
     body: 'Qué datos tratas, con qué base legal y por cuánto tiempo, con el texto que legal aprobó.',
     scene: 'empresa-datos', address: APP_HOST + '/dashboard/tienda-alba/data-types'
   },
   {
-    key: 'semana-3', icon: 'code-xml', short: 'Semana 3', side: 'Semana 3 · Integración',
+    key: 'etapa-3', icon: 'code-xml', short: 'Etapa 3', side: 'Etapa 3 · Integración',
     title: 'El widget instalado en tu formulario',
     body: 'Un fragmento de código por formulario. Cada envío llega con un comprobante que tu servidor valida.',
     scene: 'empresa-integracion-instalacion', address: APP_HOST + '/dashboard/tienda-alba/integrations'
   },
   {
-    key: 'semana-4', icon: 'door-open', short: 'Semana 4', side: 'Semana 4 · Despliegue',
+    key: 'etapa-4', icon: 'door-open', short: 'Etapa 4', side: 'Etapa 4 · Despliegue',
     title: 'El portal abierto a tus titulares',
     body: 'Cada persona entra con su RUT y correo, ve lo que autorizó y ejerce sus derechos sin intermediarios.',
     scene: 'titular-portal', address: APP_HOST + '/portal/consentimientos', fluid: true
@@ -1925,19 +1858,19 @@ function ImplementacionScreen({ navigate, mobile }) {
           margin: '20px 0 0', maxWidth: '16ch', fontSize: 'clamp(34px,6.4vw,72px)',
           letterSpacing: '-0.03em', textWrap: 'balance'
         }}>
-          Cuatro semanas, escalable desde el día uno
+          Implementación acompañada, etapa por etapa
         </h1>
         <p className="cns-body-large" style={{
           margin: '24px 0 0', maxWidth: '60ch', color: 'var(--text-secondary)',
           fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
         }}>
-          Un plan acotado, con entregables por semana y sin depender de un gran equipo de TI.
+          Un plan acotado, con entregables por etapa, acompañado por el equipo de Consenty y sin depender de un gran equipo de TI.
         </p>
       </Shell>
 
       <Shell pad={`clamp(40px,6vw,80px) ${GUTTER} 0`}>
         <div style={{ display: 'grid', gap: 0, borderTop: '1px solid var(--border-default)' }}>
-          {SEMANAS.map(([week, title, body, deliverable]) => (
+          {ETAPAS.map(([week, title, body, deliverable]) => (
             <div key={week} style={{
               display: 'grid', gridTemplateColumns: cols, gap: 'clamp(12px,2vw,40px)',
               padding: 'clamp(24px,3vw,36px) 0', borderBottom: '1px solid var(--border-default)'
@@ -1958,7 +1891,7 @@ function ImplementacionScreen({ navigate, mobile }) {
           margin: 0, maxWidth: '22ch', fontSize: 'clamp(30px,4.4vw,48px)',
           letterSpacing: '-0.025em', textWrap: 'balance'
         }}>
-          Lo que queda funcionando cada semana
+          Lo que queda funcionando en cada etapa
         </h2>
         <p className="cns-body-large" style={{
           margin: '20px 0 clamp(32px,5vw,56px)', maxWidth: '58ch', color: 'var(--text-secondary)',
@@ -1968,7 +1901,7 @@ function ImplementacionScreen({ navigate, mobile }) {
           empresa.
         </p>
         <ScreenTour
-          items={ENTREGABLES} name="Entregables por semana" mobile={mobile}
+          items={ENTREGABLES} name="Entregables por etapa" mobile={mobile}
           cta={() => <Button variant="secondary" onClick={() => navigate('demo')}>Probar la demo</Button>}
         />
       </Shell>
@@ -1977,7 +1910,7 @@ function ImplementacionScreen({ navigate, mobile }) {
         tone="indigo"
         eyebrow="Soporte"
         heading={bandHeading("No necesitas un área de TI para partir")}
-        body="Widgets listos para pegar, APIs livianas y acompañamiento durante las cuatro semanas. Si tu equipo es pequeño, nosotros hacemos la integración."
+        body="Un widget listo para pegar, una API liviana y el acompañamiento del equipo de Consenty en cada etapa. Si tu equipo es pequeño, hacemos la integración contigo."
         actions={bandActions}
         style={{ marginTop: 'clamp(64px,9vw,120px)' }}
       />
@@ -2463,7 +2396,7 @@ function DemoScreen({ place, mobile }) {
                 {[
                   'Revisión de tus canales de captura actuales',
                   'La misma demo, con tus formularios y tus permisos',
-                  'Plan de 4 semanas con responsables y entregables'
+                  'Plan de implementación con responsables y entregables'
                 ].map((line) => (
                   <div key={line} style={{ display: 'flex', gap: 12 }}>
                     <span style={{ color: '#a5a8f0' }}>✓</span>{line}

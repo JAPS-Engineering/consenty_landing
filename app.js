@@ -593,62 +593,7 @@ function SiteFooter({
       color: 'var(--text-muted)',
       fontSize: 12
     }
-  }, React.createElement("span", null, "\xA9 2026 Consenty SpA \xB7 Santiago de Chile"), React.createElement("span", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 16
-    }
-  }, React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    "aria-label": "LinkedIn de Consenty",
-    style: {
-      color: 'inherit',
-      display: 'flex',
-      alignItems: 'center',
-      opacity: .72
-    }
-  }, React.createElement(Icon, {
-    name: "linkedin",
-    size: 18,
-    tone: "light"
-  })), React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    "aria-label": "Escribir a Consenty por correo",
-    style: {
-      color: 'inherit',
-      display: 'flex',
-      alignItems: 'center',
-      opacity: .72
-    }
-  }, React.createElement(Icon, {
-    name: "mail",
-    size: 18,
-    tone: "light"
-  }))), React.createElement("span", {
-    style: {
-      display: 'flex',
-      gap: 24
-    }
-  }, React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    style: {
-      color: 'inherit'
-    }
-  }, "Privacidad"), React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    style: {
-      color: 'inherit'
-    }
-  }, "T\xE9rminos")))));
+  }, React.createElement("span", null, "\xA9 2026 Consenty SpA \xB7 Santiago de Chile"))));
 }
 const APP_DEMO = '/app-demo/';
 const DEMO_SOURCE = 'consenty-demo';
@@ -2975,7 +2920,7 @@ function DemoScreen({
       fontSize: 14,
       color: 'rgba(255,255,255,.72)'
     }
-  }, "www.consenty.japs.ing")), React.createElement("div", {
+  }, "consenty.japs.ing")), React.createElement("div", {
     style: {
       flex: '1 1 360px',
       minWidth: 0

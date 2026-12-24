@@ -516,24 +516,6 @@ function SiteFooter({ navigate }) {
           justifyContent: 'space-between', gap: '12px 24px', color: 'var(--text-muted)', fontSize: 12
         }}>
           <span>© 2026 Consenty SpA · Santiago de Chile</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <a
-              href="#" data-plain onClick={preventDefault} aria-label="LinkedIn de Consenty"
-              style={{ color: 'inherit', display: 'flex', alignItems: 'center', opacity: .72 }}
-            >
-              <Icon name="linkedin" size={18} tone="light" />
-            </a>
-            <a
-              href="#" data-plain onClick={preventDefault} aria-label="Escribir a Consenty por correo"
-              style={{ color: 'inherit', display: 'flex', alignItems: 'center', opacity: .72 }}
-            >
-              <Icon name="mail" size={18} tone="light" />
-            </a>
-          </span>
-          <span style={{ display: 'flex', gap: 24 }}>
-            <a href="#" data-plain onClick={preventDefault} style={{ color: 'inherit' }}>Privacidad</a>
-            <a href="#" data-plain onClick={preventDefault} style={{ color: 'inherit' }}>Términos</a>
-          </span>
         </div>
       </div>
     </footer>
@@ -2342,7 +2324,7 @@ function DemoScreen({ place, mobile }) {
                 ))}
               </div>
               <p style={{ margin: 'clamp(32px,5vw,48px) 0 0', fontSize: 14, color: 'rgba(255,255,255,.72)' }}>
-                www.consenty.japs.ing
+                consenty.japs.ing
               </p>
             </div>
 

@@ -2137,6 +2137,7 @@ function ProductDemo({ place, mobile }) {
 const BOOKING_ERRORS = {
   rate: 'Recibimos varias solicitudes desde tu red. Inténtalo de nuevo en una hora.',
   invalid: 'Revisa los datos marcados e inténtalo de nuevo.',
+  rejected: 'No pudimos aceptar los datos tal como están. Revísalos e inténtalo de nuevo.',
   failed: 'No pudimos enviar tu solicitud. Inténtalo de nuevo en unos minutos.'
 };
 
@@ -2147,6 +2148,25 @@ function bookingFieldError(field, value) {
     return 'Escribe un correo válido.';
   }
   return null;
+}
+
+/* What to say under a field the app rejected. Its own messages are in English
+   and written for developers, so the field gets ours. */
+const BOOKING_REJECTED = {
+  contact_email: 'El correo no es válido. Revisa que esté bien escrito.'
+};
+
+/** Names of the form fields a 422 from the app points at. FastAPI answers
+ *  `{ detail: [{ loc: ['body', 'contact_email'], … }] }`. */
+async function rejectedFields(response) {
+  try {
+    const body = await response.json();
+    const names = (Array.isArray(body.detail) ? body.detail : [])
+      .map((item) => (Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : null));
+    return DEMO_FIELDS.map((field) => field.name).filter((name) => names.indexOf(name) !== -1);
+  } catch (cause) {
+    return [];
+  }
 }
 
 /**
@@ -2184,11 +2204,15 @@ function BookingForm({ onSent }) {
       if (message) found[field.name] = message;
     }
     setErrors(found);
+    const form = e.currentTarget;
+    const focusField = (name) => {
+      const input = form.elements.namedItem(name);
+      if (input && input.focus) input.focus();
+    };
     const first = DEMO_FIELDS.find((field) => found[field.name]);
     if (first) {
       setProblem(BOOKING_ERRORS.invalid);
-      const input = e.currentTarget.elements.namedItem(first.name);
-      if (input && input.focus) input.focus();
+      focusField(first.name);
       return;
     }
 
@@ -2205,11 +2229,22 @@ function BookingForm({ onSent }) {
         onSent();
         return;
       }
-      setProblem(
-        response.status === 429 ? BOOKING_ERRORS.rate
-          : response.status === 422 ? BOOKING_ERRORS.invalid
-            : BOOKING_ERRORS.failed
-      );
+      if (response.status === 422) {
+        // The app checks more than the form does (an address like a@b..cl passes
+        // here and fails there): mark the fields it names, or say none was named.
+        const rejected = await rejectedFields(response);
+        const marked = {};
+        rejected.forEach((name) => {
+          marked[name] = BOOKING_REJECTED[name] || 'Revisa este campo.';
+        });
+        setErrors(marked);
+        setProblem(rejected.length ? BOOKING_ERRORS.invalid : BOOKING_ERRORS.rejected);
+        setStatus('idle');
+        // The fields are disabled while sending; focus once they are back.
+        if (rejected.length) setTimeout(() => focusField(rejected[0]), 0);
+        return;
+      }
+      setProblem(response.status === 429 ? BOOKING_ERRORS.rate : BOOKING_ERRORS.failed);
     } catch (cause) {
       setProblem(BOOKING_ERRORS.failed);
     }

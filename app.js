@@ -2875,7 +2875,7 @@ function BookingForm({
       color: 'var(--text-secondary)',
       textWrap: 'pretty'
     }
-  }, "Al enviar aceptas que el equipo de Consenty use estos datos para contactarte y coordinar la reuni\xF3n.", ' ', React.createElement(PrivacyLink, {
+  }, "El equipo de Consenty usar\xE1 estos datos para contactarte y coordinar la reuni\xF3n.", ' ', React.createElement(PrivacyLink, {
     style: {
       color: 'var(--color-ink)'
     }
@@ -3475,6 +3475,7 @@ const PRIVACY = {
   rut: '78.205.427-9',
   address: 'Avenida Vicuña Mackenna 4860, Macul, Región Metropolitana, Chile',
   email: 'contacto@japs.ing',
+  representatives: 'Pablo Andrés Landerretche Bustamante, Director Ejecutivo, y Sergio Andrés Urzúa Donoso, Director de Finanzas y Administración',
   inForce: '15 de octubre de 2027'
 };
 const LEY_21719 = 'https://www.bcn.cl/leychile/navegar?idNorma=1209272';
@@ -3744,7 +3745,7 @@ function PrivacidadScreen({
     id: "responsable",
     number: "01",
     title: "Qui\xE9n es el responsable"
-  }, React.createElement(PrivacyP, null, "Consenty es un producto de ", P.company, ", RUT ", P.rut, ", con domicilio en ", P.address, ". No existe una sociedad distinta llamada Consenty: quien responde por el tratamiento de tus datos es ", P.company, ". En esta pol\xEDtica, \xABConsenty\xBB y \xABnosotros\xBB se refieren a ella."), React.createElement(PrivacyP, null, "Para cualquier consulta sobre tus datos o para ejercer tus derechos, escribe a ", mail, ".")), React.createElement(PrivacySection, {
+  }, React.createElement(PrivacyP, null, "Consenty es un producto de ", P.company, ", RUT ", P.rut, ", con domicilio en ", P.address, ". No existe una sociedad distinta llamada Consenty: quien responde por el tratamiento de tus datos es ", P.company, ". En esta pol\xEDtica, \xABConsenty\xBB y \xABnosotros\xBB se refieren a ella."), React.createElement(PrivacyP, null, "La representan legalmente ", P.representatives, "."), React.createElement(PrivacyP, null, "Para cualquier consulta sobre tus datos o para ejercer tus derechos, escribe a ", mail, ".")), React.createElement(PrivacySection, {
     id: "roles",
     number: "02",
     title: "Los dos roles de Consenty"
@@ -3777,7 +3778,7 @@ function PrivacidadScreen({
     id: "proveedores",
     number: "05",
     title: "Proveedores y destinatarios"
-  }, React.createElement(PrivacyP, null, "Para operar, Consenty se apoya en estos proveedores. Ninguno puede usar tus datos para fines propios."), React.createElement(PrivacyRows, {
+  }, React.createElement(PrivacyP, null, "Para operar, Consenty se apoya en estos proveedores y no entrega tus datos a otros terceros, salvo a la empresa responsable cuando actuamos por su encargo."), React.createElement(PrivacyRows, {
     rows: PROVEEDORES.map(([name, what, where]) => [name, what + ' Ubicación: ' + where + '.'])
   })), React.createElement(PrivacySection, {
     id: "transferencia",

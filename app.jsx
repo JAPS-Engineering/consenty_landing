@@ -2328,8 +2328,7 @@ function BookingForm({ onSent }) {
           {sending ? 'Enviando…' : 'Agendar demo comercial'}
         </Button>
         <span style={{ flex: '1 1 200px', fontSize: 13, color: 'var(--text-secondary)', textWrap: 'pretty' }}>
-          Al enviar aceptas que el equipo de Consenty use estos datos para contactarte y coordinar
-          la reunión.{' '}
+          El equipo de Consenty usará estos datos para contactarte y coordinar la reunión.{' '}
           <PrivacyLink style={{ color: 'var(--color-ink)' }}>Política de privacidad de Consenty</PrivacyLink>
         </span>
       </div>
@@ -2796,6 +2795,8 @@ const PRIVACY = {
   rut: '78.205.427-9',
   address: 'Avenida Vicuña Mackenna 4860, Macul, Región Metropolitana, Chile',
   email: 'contacto@japs.ing',
+  /* Art. 14 ter b: the policy names who represents the company. */
+  representatives: 'Pablo Andrés Landerretche Bustamante, Director Ejecutivo, y Sergio Andrés Urzúa Donoso, Director de Finanzas y Administración',
   inForce: '15 de octubre de 2027'
 };
 
@@ -3025,6 +3026,9 @@ function PrivacidadScreen({ navigate, mobile }) {
                 de tus datos es {P.company}. En esta política, «Consenty» y «nosotros» se refieren a ella.
               </PrivacyP>
               <PrivacyP>
+                La representan legalmente {P.representatives}.
+              </PrivacyP>
+              <PrivacyP>
                 Para cualquier consulta sobre tus datos o para ejercer tus derechos, escribe a {mail}.
               </PrivacyP>
             </PrivacySection>
@@ -3072,8 +3076,8 @@ function PrivacidadScreen({ navigate, mobile }) {
 
             <PrivacySection id="proveedores" number="05" title="Proveedores y destinatarios">
               <PrivacyP>
-                Para operar, Consenty se apoya en estos proveedores. Ninguno puede usar tus datos
-                para fines propios.
+                Para operar, Consenty se apoya en estos proveedores y no entrega tus datos a otros
+                terceros, salvo a la empresa responsable cuando actuamos por su encargo.
               </PrivacyP>
               <PrivacyRows rows={PROVEEDORES.map(([name, what, where]) => [name, what + ' Ubicación: ' + where + '.'])} />
             </PrivacySection>

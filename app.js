@@ -13,8 +13,6 @@ const {
   Wordmark,
   Button,
   Icon,
-  BlogFilterChip,
-  ResearchTable,
   Input,
   CapabilityCard,
   DarkFeatureBand,
@@ -83,7 +81,7 @@ const DEADLINE = new Date('2027-10-15T00:00:00');
 const BOOKING = {
   hash: 'agendar'
 };
-const NAV = [['inicio', 'Inicio'], ['plataforma', 'Plataforma'], ['modulos', 'Módulos'], ['normativa', 'Normativa'], ['recursos', 'Recursos'], ['implementacion', 'Implementación']];
+const NAV = [['inicio', 'Inicio'], ['plataforma', 'Plataforma'], ['modulos', 'Módulos'], ['normativa', 'Normativa'], ['implementacion', 'Implementación']];
 const ROUTES = NAV.map(([r]) => r).concat('demo', 'verificacion');
 const SEO = window.CONSENTY_SEO && window.CONSENTY_SEO.pages || {};
 const SITE = window.CONSENTY_SEO && window.CONSENTY_SEO.site || {};
@@ -106,53 +104,6 @@ const MODULES = [{
   ctaLabel: 'Ver portal',
   anchor: 'portal'
 }];
-const NORMATIVA_ROWS = [{
-  title: 'Ley 21.719 — nuevo marco de protección de datos personales',
-  topics: ['Vigencia'],
-  date: '15 oct 2027'
-}, {
-  title: 'Agencia de Protección de Datos Personales (APDP): facultades',
-  topics: ['Fiscalización'],
-  date: '2026'
-}, {
-  title: 'Responsabilidad proactiva: qué debes poder demostrar',
-  topics: ['Obligaciones'],
-  date: 'Ago 2026'
-}, {
-  title: 'Derechos BARCOP y el plazo de 30 días',
-  topics: ['Derechos'],
-  date: 'Ago 2026'
-}, {
-  title: 'Escala de sanciones e infracciones gravísimas',
-  topics: ['Riesgo'],
-  date: 'Ago 2026'
-}];
-const RECURSOS = [{
-  title: 'Checklist: llegar en regla al 15 de octubre de 2027',
-  topics: ['Normativa'],
-  date: 'Ago 2026'
-}, {
-  title: 'Cómo reemplazar casillas pre-marcadas sin perder conversión',
-  topics: ['Consentimiento'],
-  date: 'Ago 2026'
-}, {
-  title: 'Responder una solicitud BARCOP en menos de 30 días',
-  topics: ['Derechos BARCOP'],
-  date: 'Jul 2026'
-}, {
-  title: 'Qué exige la APDP en un expediente de evidencia',
-  topics: ['Normativa'],
-  date: 'Jun 2026'
-}, {
-  title: 'Plantilla de finalidades y bases de licitud para retail',
-  topics: ['Consentimiento'],
-  date: 'Jun 2026'
-}, {
-  title: 'Integrar el widget de captura en un formulario web',
-  topics: ['Implementación'],
-  date: 'May 2026'
-}];
-const RECURSO_FILTERS = ['Todo', 'Normativa', 'Consentimiento', 'Derechos BARCOP', 'Implementación'];
 const PILARES = [['01', 'Derechos de titulares con sus plazos', 'Consenty gestiona las solicitudes de derechos —acceso, rectificación, supresión, oposición, portabilidad y decisiones automatizadas— con los plazos legales, prórroga, bloqueo y recordatorios. Cada respuesta emite un documento PDF verificable con código QR.'], ['02', 'Gestión dinámica de datos', 'En lugar de guardar archivos estáticos, el sistema usa registros estructurados, encadenados por hash y exportables en CSV, JSON y XML. Los comprobantes se generan on-demand desde el registro, así que reflejan siempre el estado real del consentimiento.'], ['03', 'Accesible para toda empresa', 'Pensado para empresas que no tienen grandes departamentos de TI. Un widget que se pega en el formulario, webhooks firmados y una API liviana bastan para integrar la captura en un sitio web.']];
 const RIESGOS = [['Infracción gravísima', '20.000 UTM', 'Hasta ~$1.400 millones CLP por infracción, más daño reputacional directo.'], ['Reincidencia', '4% de los ingresos', 'Hasta 4% de los ingresos anuales por ventas, o multa triplicada.'], ['Medida accesoria', '30 días de suspensión', 'Suspensión de las operaciones de tratamiento de datos.'], ['Registro público', 'Registro de sancionados', 'Inscripción en el Registro Nacional de Sanciones de la APDP, afectando la confianza comercial.']];
 const ETAPAS = [['Etapa 1', 'Diagnóstico', 'Mapeo de los puntos de captura de datos existentes y de las bases de licitud vigentes.', 'Entregable: inventario de puntos de captura y pendientes priorizados.'], ['Etapa 2', 'Configuración', 'Setup de Consenty, finalidades, versiones de términos y reglas de consentimiento.', 'Entregable: ambiente configurado y textos de consentimiento aprobados por legal.'], ['Etapa 3', 'Integración', 'Instalación del widget en tus formularios web y conexión con tus sistemas por webhooks firmados y API.', 'Entregable: capturas en producción con sello de tiempo y hash de evidencia.'], ['Etapa 4', 'Despliegue', 'Portal BARCOP activo para titulares y capacitación al DPO o equipo legal.', 'Entregable: portal público, panel DPO operativo y primer expediente exportado.']];
@@ -188,7 +139,7 @@ const DEMO_FIELDS = [{
   max: 1000,
   placeholder: 'Sitio web, e-commerce, formularios de contacto…'
 }];
-const FOOTER_COLUMNS = [['Plataforma', [['Captura integrada', 'modulos'], ['Panel DPO', 'modulos'], ['Portal de titulares', 'modulos'], ['Evidencia y auditoría', 'plataforma']]], ['Recursos', [['Guías y checklists', 'recursos'], ['Normativa', 'normativa'], ['Implementación', 'implementacion'], ['Verificación de formularios', 'verificacion']]], ['Empresa', [['Demo interactiva', 'demo'], ['Agendar una reunión', 'demo', BOOKING]]]];
+const FOOTER_COLUMNS = [['Plataforma', [['Captura integrada', 'modulos'], ['Panel DPO', 'modulos'], ['Portal de titulares', 'modulos'], ['Evidencia y auditoría', 'plataforma']]], ['Recursos', [['Normativa', 'normativa'], ['Implementación', 'implementacion'], ['Verificación de formularios', 'verificacion']]], ['Empresa', [['Demo interactiva', 'demo'], ['Agendar una reunión', 'demo', BOOKING]]]];
 function hrefFor(route, target) {
   const base = route === 'inicio' ? '/' : '/' + route + '/';
   if (!target) return base;
@@ -2236,7 +2187,7 @@ function NormativaScreen({
       color: 'var(--text-secondary)'
     }
   }, body))))), React.createElement(Shell, {
-    pad: `clamp(64px,9vw,120px) ${GUTTER} 0`
+    pad: `clamp(64px,9vw,120px) ${GUTTER}`
   }, React.createElement(ProductSplit, {
     mobile: mobile,
     heading: "El plazo de 30 d\xEDas, dentro del producto",
@@ -2252,92 +2203,7 @@ function NormativaScreen({
   }, React.createElement(DemoLink, {
     navigate: navigate,
     step: "derechos"
-  }, "Presentar y responder una solicitud en la demo"))), React.createElement(Shell, {
-    pad: `clamp(64px,9vw,120px) ${GUTTER}`
-  }, React.createElement("h2", {
-    className: "cns-section-heading",
-    style: {
-      margin: '0 0 40px',
-      maxWidth: '22ch',
-      fontSize: 'clamp(30px,4.4vw,48px)',
-      letterSpacing: '-0.025em'
-    }
-  }, "Documentos y plazos"), React.createElement("div", {
-    style: {
-      overflowX: 'auto'
-    }
-  }, React.createElement(ResearchTable, {
-    rows: NORMATIVA_ROWS
-  }))));
-}
-function RecursosScreen({
-  navigate
-}) {
-  const [filter, setFilter] = useState('Todo');
-  const rows = useMemo(() => filter === 'Todo' ? RECURSOS : RECURSOS.filter(r => r.topics.indexOf(filter) !== -1), [filter]);
-  return React.createElement("main", {
-    id: "contenido"
-  }, React.createElement(Shell, {
-    pad: `clamp(48px,7vw,100px) ${GUTTER} 0`
-  }, React.createElement(MonoLabel, {
-    tone: "indigo"
-  }, "Recursos"), React.createElement("h1", {
-    className: "cns-product-display",
-    style: {
-      margin: '20px 0 0',
-      maxWidth: '16ch',
-      fontSize: 'clamp(34px,6.4vw,72px)',
-      letterSpacing: '-0.03em',
-      textWrap: 'balance'
-    }
-  }, "Gu\xEDas para llegar en regla"), React.createElement("p", {
-    className: "cns-body-large",
-    style: {
-      margin: '24px 0 0',
-      maxWidth: '58ch',
-      color: 'var(--text-secondary)',
-      fontSize: 'clamp(16px,1.6vw,18px)',
-      textWrap: 'pretty'
-    }
-  }, "Checklists, plantillas y an\xE1lisis pr\xE1cticos para equipos legales, de seguridad y de marketing."), React.createElement("div", {
-    role: "group",
-    "aria-label": "Filtrar por tema",
-    style: {
-      display: 'flex',
-      flexWrap: 'wrap',
-      gap: 10,
-      marginTop: 40
-    }
-  }, RECURSO_FILTERS.map(f => React.createElement(BlogFilterChip, {
-    key: f,
-    label: f,
-    active: filter === f,
-    onClick: () => setFilter(f)
-  })))), React.createElement(Shell, {
-    pad: `clamp(32px,5vw,56px) ${GUTTER} clamp(64px,9vw,120px)`
-  }, React.createElement("div", {
-    style: {
-      overflowX: 'auto'
-    }
-  }, React.createElement(ResearchTable, {
-    rows: rows
-  }))), React.createElement(DarkFeatureBand, {
-    tone: "slate",
-    eyebrow: "Del papel al producto",
-    heading: bandHeading("Lo que explican las guías, funcionando"),
-    body: "Captura un consentimiento, rev\xEDsalo en el ledger y responde una solicitud de derechos en la demo: es el producto real, con datos de ejemplo, en tu navegador.",
-    actions: React.createElement(Fragment, null, React.createElement(Button, {
-      variant: "primary-inverse",
-      onClick: () => navigate('demo')
-    }, "Probar la demo"), React.createElement("a", _extends({
-      "data-plain": true
-    }, navLinkProps('demo', navigate, BOOKING), {
-      style: {
-        color: 'var(--color-on-dark)',
-        fontSize: 16
-      }
-    }), "Agendar una reuni\xF3n"))
-  }));
+  }, "Presentar y responder una solicitud en la demo"))));
 }
 const ENTREGABLES = [{
   key: 'etapa-2',
@@ -3582,9 +3448,6 @@ function App() {
       daysLeft: daysLeft,
       navigate: navigate,
       mobile: mobile
-    }),
-    recursos: React.createElement(RecursosScreen, {
-      navigate: navigate
     }),
     implementacion: React.createElement(ImplementacionScreen, {
       navigate: navigate,

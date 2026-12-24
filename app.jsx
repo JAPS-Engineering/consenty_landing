@@ -13,7 +13,7 @@ const { useState, useEffect, useMemo, useCallback, useRef, Fragment } = React;
 const DS = window.Consenty || {};
 const {
   Wordmark, Button, Icon,
-  BlogFilterChip, ResearchTable, Input,
+  Input,
   CapabilityCard, DarkFeatureBand, ProductCard
 } = DS;
 
@@ -70,7 +70,6 @@ const NAV = [
   ['plataforma', 'Plataforma'],
   ['modulos', 'Módulos'],
   ['normativa', 'Normativa'],
-  ['recursos', 'Recursos'],
   ['implementacion', 'Implementación']
 ];
 
@@ -102,25 +101,6 @@ const MODULES = [
     ctaLabel: 'Ver portal', anchor: 'portal'
   }
 ];
-
-const NORMATIVA_ROWS = [
-  { title: 'Ley 21.719 — nuevo marco de protección de datos personales', topics: ['Vigencia'], date: '15 oct 2027' },
-  { title: 'Agencia de Protección de Datos Personales (APDP): facultades', topics: ['Fiscalización'], date: '2026' },
-  { title: 'Responsabilidad proactiva: qué debes poder demostrar', topics: ['Obligaciones'], date: 'Ago 2026' },
-  { title: 'Derechos BARCOP y el plazo de 30 días', topics: ['Derechos'], date: 'Ago 2026' },
-  { title: 'Escala de sanciones e infracciones gravísimas', topics: ['Riesgo'], date: 'Ago 2026' }
-];
-
-const RECURSOS = [
-  { title: 'Checklist: llegar en regla al 15 de octubre de 2027', topics: ['Normativa'], date: 'Ago 2026' },
-  { title: 'Cómo reemplazar casillas pre-marcadas sin perder conversión', topics: ['Consentimiento'], date: 'Ago 2026' },
-  { title: 'Responder una solicitud BARCOP en menos de 30 días', topics: ['Derechos BARCOP'], date: 'Jul 2026' },
-  { title: 'Qué exige la APDP en un expediente de evidencia', topics: ['Normativa'], date: 'Jun 2026' },
-  { title: 'Plantilla de finalidades y bases de licitud para retail', topics: ['Consentimiento'], date: 'Jun 2026' },
-  { title: 'Integrar el widget de captura en un formulario web', topics: ['Implementación'], date: 'May 2026' }
-];
-
-const RECURSO_FILTERS = ['Todo', 'Normativa', 'Consentimiento', 'Derechos BARCOP', 'Implementación'];
 
 const PILARES = [
   ['01', 'Derechos de titulares con sus plazos', 'Consenty gestiona las solicitudes de derechos —acceso, rectificación, supresión, oposición, portabilidad y decisiones automatizadas— con los plazos legales, prórroga, bloqueo y recordatorios. Cada respuesta emite un documento PDF verificable con código QR.'],
@@ -161,7 +141,6 @@ const FOOTER_COLUMNS = [
     ['Evidencia y auditoría', 'plataforma']
   ]],
   ['Recursos', [
-    ['Guías y checklists', 'recursos'],
     ['Normativa', 'normativa'],
     ['Implementación', 'implementacion'],
     ['Verificación de formularios', 'verificacion']
@@ -278,7 +257,7 @@ function navLinkProps(route, navigate, target) {
 }
 
 /* Design-system components that render their own <a> (ProductCard,
-   CapabilityCard, ResearchTable) take an href but no click handler. One
+   CapabilityCard) take an href but no click handler. One
    delegated listener turns any same-site link they render into client-side
    navigation, so they behave like every other link on the page. */
 function routeLinkHandler(navigate) {
@@ -1730,7 +1709,7 @@ function NormativaScreen({ daysLeft, navigate, mobile }) {
         </div>
       </Shell>
 
-      <Shell pad={`clamp(64px,9vw,120px) ${GUTTER} 0`}>
+      <Shell pad={`clamp(64px,9vw,120px) ${GUTTER}`}>
         <ProductSplit
           mobile={mobile}
           heading="El plazo de 30 días, dentro del producto"
@@ -1746,76 +1725,6 @@ function NormativaScreen({ daysLeft, navigate, mobile }) {
           <DemoLink navigate={navigate} step="derechos">Presentar y responder una solicitud en la demo</DemoLink>
         </ProductSplit>
       </Shell>
-
-      <Shell pad={`clamp(64px,9vw,120px) ${GUTTER}`}>
-        <h2 className="cns-section-heading" style={{
-          margin: '0 0 40px', maxWidth: '22ch', fontSize: 'clamp(30px,4.4vw,48px)', letterSpacing: '-0.025em'
-        }}>
-          Documentos y plazos
-        </h2>
-        <div style={{ overflowX: 'auto' }}>
-          <ResearchTable rows={NORMATIVA_ROWS} />
-        </div>
-      </Shell>
-    </main>
-  );
-}
-
-/* ------------------------------------------------------------------ *
- * Screen: Recursos
- * ------------------------------------------------------------------ */
-
-function RecursosScreen({ navigate }) {
-  const [filter, setFilter] = useState('Todo');
-  const rows = useMemo(
-    () => (filter === 'Todo' ? RECURSOS : RECURSOS.filter((r) => r.topics.indexOf(filter) !== -1)),
-    [filter]
-  );
-
-  return (
-    <main id="contenido">
-      <Shell pad={`clamp(48px,7vw,100px) ${GUTTER} 0`}>
-        <MonoLabel tone="indigo">Recursos</MonoLabel>
-        <h1 className="cns-product-display" style={{
-          margin: '20px 0 0', maxWidth: '16ch', fontSize: 'clamp(34px,6.4vw,72px)',
-          letterSpacing: '-0.03em', textWrap: 'balance'
-        }}>
-          Guías para llegar en regla
-        </h1>
-        <p className="cns-body-large" style={{
-          margin: '24px 0 0', maxWidth: '58ch', color: 'var(--text-secondary)',
-          fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
-        }}>
-          Checklists, plantillas y análisis prácticos para equipos legales, de seguridad y de marketing.
-        </p>
-        <div role="group" aria-label="Filtrar por tema" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 40 }}>
-          {RECURSO_FILTERS.map((f) => (
-            <BlogFilterChip key={f} label={f} active={filter === f} onClick={() => setFilter(f)} />
-          ))}
-        </div>
-      </Shell>
-
-      <Shell pad={`clamp(32px,5vw,56px) ${GUTTER} clamp(64px,9vw,120px)`}>
-        <div style={{ overflowX: 'auto' }}>
-          <ResearchTable rows={rows} />
-        </div>
-      </Shell>
-
-      <DarkFeatureBand
-        tone="slate"
-        eyebrow="Del papel al producto"
-        heading={bandHeading("Lo que explican las guías, funcionando")}
-        body="Captura un consentimiento, revísalo en el ledger y responde una solicitud de derechos en la demo: es el producto real, con datos de ejemplo, en tu navegador."
-        actions={
-          <Fragment>
-            <Button variant="primary-inverse" onClick={() => navigate('demo')}>Probar la demo</Button>
-            <a
-              data-plain {...navLinkProps('demo', navigate, BOOKING)}
-              style={{ color: 'var(--color-on-dark)', fontSize: 16 }}
-            >Agendar una reunión</a>
-          </Fragment>
-        }
-      />
     </main>
   );
 }
@@ -2797,7 +2706,6 @@ function App() {
     plataforma: <PlataformaScreen navigate={navigate} mobile={mobile} />,
     modulos: <ModulosScreen navigate={navigate} mobile={mobile} />,
     normativa: <NormativaScreen daysLeft={daysLeft} navigate={navigate} mobile={mobile} />,
-    recursos: <RecursosScreen navigate={navigate} />,
     implementacion: <ImplementacionScreen navigate={navigate} mobile={mobile} />,
     demo: <DemoScreen place={place} mobile={mobile} />,
     verificacion: <VerificacionScreen />

@@ -33,12 +33,6 @@
       "title": "Normativa · Ley 21.719 — Consenty",
       "description": "Qué exige la Ley 21.719 desde el 15 de octubre de 2027: derechos BARCOP en 30 días, responsabilidad proactiva y sanciones de hasta 20.000 UTM."
     },
-    "recursos": {
-      "path": "/recursos/",
-      "nav": "Recursos",
-      "title": "Recursos — Consenty",
-      "description": "Guías, checklists y plantillas para llegar en regla a la Ley 21.719: consentimiento sin casillas pre-marcadas, solicitudes BARCOP y expedientes de evidencia."
-    },
     "implementacion": {
       "path": "/implementacion/",
       "nav": "Implementación",

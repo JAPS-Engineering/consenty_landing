@@ -13,7 +13,7 @@ const { useState, useEffect, useMemo, useCallback, useRef, Fragment } = React;
 const DS = window.Consenty || {};
 const {
   Wordmark, Button, Icon,
-  BlogFilterChip, ResearchTable, Input,
+  Input,
   CapabilityCard, DarkFeatureBand, ProductCard
 } = DS;
 
@@ -60,7 +60,15 @@ function CheckRow({ children, last = false }) {
  * Content
  * ------------------------------------------------------------------ */
 
+/* Entry into force of Ley 21.719: artículo primero transitorio, as published by
+   Ley Chile (bcn.cl/leychile, idNorma 1209272). */
 const DEADLINE = new Date('2027-10-15T00:00:00');
+
+/** Days left until DEADLINE, counting today. The one figure every countdown on
+ *  the site shows, so the bar, the hero and the checklist can never disagree. */
+function daysUntilDeadline(now) {
+  return Math.max(0, Math.ceil((DEADLINE - (now || new Date())) / 86400000));
+}
 
 /** /demo/ opens on the interactive product demo; the booking form is its last section. */
 const BOOKING = { hash: 'agendar' };
@@ -70,7 +78,6 @@ const NAV = [
   ['plataforma', 'Plataforma'],
   ['modulos', 'Módulos'],
   ['normativa', 'Normativa'],
-  ['recursos', 'Recursos'],
   ['implementacion', 'Implementación']
 ];
 
@@ -102,25 +109,6 @@ const MODULES = [
     ctaLabel: 'Ver portal', anchor: 'portal'
   }
 ];
-
-const NORMATIVA_ROWS = [
-  { title: 'Ley 21.719 — nuevo marco de protección de datos personales', topics: ['Vigencia'], date: '15 oct 2027' },
-  { title: 'Agencia de Protección de Datos Personales (APDP): facultades', topics: ['Fiscalización'], date: '2026' },
-  { title: 'Responsabilidad proactiva: qué debes poder demostrar', topics: ['Obligaciones'], date: 'Ago 2026' },
-  { title: 'Derechos BARCOP y el plazo de 30 días', topics: ['Derechos'], date: 'Ago 2026' },
-  { title: 'Escala de sanciones e infracciones gravísimas', topics: ['Riesgo'], date: 'Ago 2026' }
-];
-
-const RECURSOS = [
-  { title: 'Checklist: llegar en regla al 15 de octubre de 2027', topics: ['Normativa'], date: 'Ago 2026' },
-  { title: 'Cómo reemplazar casillas pre-marcadas sin perder conversión', topics: ['Consentimiento'], date: 'Ago 2026' },
-  { title: 'Responder una solicitud BARCOP en menos de 30 días', topics: ['Derechos BARCOP'], date: 'Jul 2026' },
-  { title: 'Qué exige la APDP en un expediente de evidencia', topics: ['Normativa'], date: 'Jun 2026' },
-  { title: 'Plantilla de finalidades y bases de licitud para retail', topics: ['Consentimiento'], date: 'Jun 2026' },
-  { title: 'Integrar el widget de captura en un formulario web', topics: ['Implementación'], date: 'May 2026' }
-];
-
-const RECURSO_FILTERS = ['Todo', 'Normativa', 'Consentimiento', 'Derechos BARCOP', 'Implementación'];
 
 const PILARES = [
   ['01', 'Derechos de titulares con sus plazos', 'Consenty gestiona las solicitudes de derechos —acceso, rectificación, supresión, oposición, portabilidad y decisiones automatizadas— con los plazos legales, prórroga, bloqueo y recordatorios. Cada respuesta emite un documento PDF verificable con código QR.'],
@@ -161,7 +149,6 @@ const FOOTER_COLUMNS = [
     ['Evidencia y auditoría', 'plataforma']
   ]],
   ['Recursos', [
-    ['Guías y checklists', 'recursos'],
     ['Normativa', 'normativa'],
     ['Implementación', 'implementacion'],
     ['Verificación de formularios', 'verificacion']
@@ -184,10 +171,18 @@ function hrefFor(route, target) {
   return base + (target.search ? '?' + target.search : '') + (target.hash ? '#' + target.hash : '');
 }
 
+/** The screen for an address that is not one of ROUTES. Not a route itself:
+ *  nothing links to it and it has no entry in seo.json. */
+const NOT_FOUND = 'no-encontrada';
+
+/* `/demo/index.html` is the same file as `/demo/`; anything else that is not a
+   known screen is a wrong address and says so, instead of posing as the home page. */
 function readRoute() {
-  const slug = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '');
+  const slug = (window.location.pathname || '/')
+    .replace(/(^|\/)index\.html$/, '')
+    .replace(/^\/+|\/+$/g, '');
   if (!slug) return 'inicio';
-  return ROUTES.indexOf(slug) !== -1 ? slug : 'inicio';
+  return ROUTES.indexOf(slug) !== -1 ? slug : NOT_FOUND;
 }
 
 /* Links shared before the move to real paths still point at #/plataforma.
@@ -199,6 +194,10 @@ function readRoute() {
 
 /** Keeps the served <head> and the client-side navigation showing the same metadata. */
 function syncHead(route) {
+  if (route === NOT_FOUND) {
+    document.title = 'Página no encontrada — ' + (SITE.name || 'Consenty');
+    return;
+  }
   const page = SEO[route];
   if (!page) return;
   const origin = SITE.origin || window.location.origin;
@@ -278,7 +277,7 @@ function navLinkProps(route, navigate, target) {
 }
 
 /* Design-system components that render their own <a> (ProductCard,
-   CapabilityCard, ResearchTable) take an href but no click handler. One
+   CapabilityCard) take an href but no click handler. One
    delegated listener turns any same-site link they render into client-side
    navigation, so they behave like every other link on the page. */
 function routeLinkHandler(navigate) {
@@ -331,32 +330,11 @@ const API_ORIGIN = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
  * ------------------------------------------------------------------ */
 
 const BAR_KEY = 'consenty:deadline-bar-dismissed';
-const pad2 = (n) => String(n).padStart(2, '0');
-
-/** Ticks every second until DEADLINE; never goes negative. */
-function useCountdown(target) {
-  const [remaining, setRemaining] = useState(() => Math.max(0, target - new Date()));
-
-  useEffect(() => {
-    const id = setInterval(() => setRemaining(Math.max(0, target - new Date())), 1000);
-    return () => clearInterval(id);
-  }, [target]);
-
-  const totalSeconds = Math.floor(remaining / 1000);
-  return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor((totalSeconds % 86400) / 3600),
-    minutes: Math.floor((totalSeconds % 3600) / 60),
-    seconds: totalSeconds % 60
-  };
-}
-
 /** The one urgency device in the system. Dismissed for the rest of the session. */
-function DeadlineBar({ onNavigate }) {
+function DeadlineBar({ onNavigate, daysLeft }) {
   const [visible, setVisible] = useState(() => {
     try { return window.sessionStorage.getItem(BAR_KEY) !== '1'; } catch (e) { return true; }
   });
-  const { days, hours, minutes, seconds } = useCountdown(DEADLINE);
 
   const dismiss = () => {
     setVisible(false);
@@ -376,17 +354,13 @@ function DeadlineBar({ onNavigate }) {
           La Ley 21.719 de protección de datos personales entra en vigencia el 15 de octubre de 2027.
         </span>
         <span
-          role="timer"
-          aria-label={`Quedan ${days} días, ${hours} horas, ${minutes} minutos y ${seconds} segundos`}
           style={{
-            display: 'inline-flex', alignItems: 'baseline', gap: '.5em', whiteSpace: 'nowrap',
-            background: 'var(--color-coral)', color: '#fff', padding: '3px 10px',
+            whiteSpace: 'nowrap', background: 'var(--color-coral)', color: '#fff', padding: '3px 10px',
             borderRadius: 'var(--radius-pill)', fontFamily: 'var(--font-mono)',
             fontSize: 12.5, fontWeight: 600, letterSpacing: '.01em', fontVariantNumeric: 'tabular-nums'
           }}
         >
-          <span>{days}d</span>
-          <span>{pad2(hours)}:{pad2(minutes)}:{pad2(seconds)}</span>
+          Quedan {daysLeft} días
         </span>
         <a
           {...navLinkProps('normativa', onNavigate)}
@@ -407,18 +381,31 @@ function DeadlineBar({ onNavigate }) {
   );
 }
 
-function SiteHeader({ route, navigate, mobile }) {
+function SiteHeader({ route, navigate, mobile, daysLeft }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   // A viewport that grows past the breakpoint must not leave the panel orphaned.
   useEffect(() => { if (!mobile) setMenuOpen(false); }, [mobile]);
   useEffect(() => { setMenuOpen(false); }, [route]);
 
+  // Escape closes the panel and hands the focus back to the button that opened it.
+  const menuButton = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      if (menuButton.current) menuButton.current.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
   const linkColor = (r) => (route === r ? 'var(--color-ink)' : 'var(--text-secondary)');
 
   return (
     <div style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--surface-page)' }}>
-      <DeadlineBar onNavigate={navigate} />
+      <DeadlineBar onNavigate={navigate} daysLeft={daysLeft} />
 
       <div style={{ borderBottom: '1px solid var(--border-utility)' }}>
         <div style={{
@@ -458,6 +445,7 @@ function SiteHeader({ route, navigate, mobile }) {
 
           {mobile && (
             <button
+              ref={menuButton}
               onClick={() => setMenuOpen((v) => !v)}
               aria-label="Menú" aria-expanded={menuOpen} aria-controls="menu-movil"
               style={{
@@ -542,24 +530,6 @@ function SiteFooter({ navigate }) {
           justifyContent: 'space-between', gap: '12px 24px', color: 'var(--text-muted)', fontSize: 12
         }}>
           <span>© 2026 Consenty SpA · Santiago de Chile</span>
-          <span style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
-            <a
-              href="#" data-plain onClick={preventDefault} aria-label="LinkedIn de Consenty"
-              style={{ color: 'inherit', display: 'flex', alignItems: 'center', opacity: .72 }}
-            >
-              <Icon name="linkedin" size={18} tone="light" />
-            </a>
-            <a
-              href="#" data-plain onClick={preventDefault} aria-label="Escribir a Consenty por correo"
-              style={{ color: 'inherit', display: 'flex', alignItems: 'center', opacity: .72 }}
-            >
-              <Icon name="mail" size={18} tone="light" />
-            </a>
-          </span>
-          <span style={{ display: 'flex', gap: 24 }}>
-            <a href="#" data-plain onClick={preventDefault} style={{ color: 'inherit' }}>Privacidad</a>
-            <a href="#" data-plain onClick={preventDefault} style={{ color: 'inherit' }}>Términos</a>
-          </span>
         </div>
       </div>
     </footer>
@@ -1062,14 +1032,19 @@ function bandHeading(text) {
   return <span style={{ display: 'block', fontSize: 'clamp(32px,5.6vw,60px)', textWrap: 'balance' }}>{text}</span>;
 }
 
-function useBandActions(navigate) {
+/** `current` is the screen the band sits on: its second action never links to
+ *  the page the visitor is already reading. */
+function useBandActions(navigate, current) {
+  const [route, label] = current === 'implementacion'
+    ? ['demo', 'Probar la demo']
+    : ['implementacion', 'Ver la implementación'];
   return (
     <Fragment>
       <Button variant="primary-inverse" onClick={() => navigate('demo', BOOKING)}>Agendar demo</Button>
       <a
-        data-plain {...navLinkProps('implementacion', navigate)}
+        data-plain {...navLinkProps(route, navigate)}
         style={{ color: 'var(--color-on-dark)', fontSize: 16 }}
-      >Ver la implementación</a>
+      >{label}</a>
     </Fragment>
   );
 }
@@ -1553,7 +1528,7 @@ const RISK = {
   medio: {
     label: 'Por vencer',
     color: 'var(--color-warning)',
-    copy: 'Hay prácticas que la ley ya no permite o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
+    copy: 'Hay prácticas que la ley no permitirá o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
     exposure: 'Hasta 20.000 UTM (~$1.400 millones CLP)'
   },
   alto: {
@@ -1730,7 +1705,7 @@ function NormativaScreen({ daysLeft, navigate, mobile }) {
         </div>
       </Shell>
 
-      <Shell pad={`clamp(64px,9vw,120px) ${GUTTER} 0`}>
+      <Shell pad={`clamp(64px,9vw,120px) ${GUTTER}`}>
         <ProductSplit
           mobile={mobile}
           heading="El plazo de 30 días, dentro del producto"
@@ -1746,76 +1721,40 @@ function NormativaScreen({ daysLeft, navigate, mobile }) {
           <DemoLink navigate={navigate} step="derechos">Presentar y responder una solicitud en la demo</DemoLink>
         </ProductSplit>
       </Shell>
-
-      <Shell pad={`clamp(64px,9vw,120px) ${GUTTER}`}>
-        <h2 className="cns-section-heading" style={{
-          margin: '0 0 40px', maxWidth: '22ch', fontSize: 'clamp(30px,4.4vw,48px)', letterSpacing: '-0.025em'
-        }}>
-          Documentos y plazos
-        </h2>
-        <div style={{ overflowX: 'auto' }}>
-          <ResearchTable rows={NORMATIVA_ROWS} />
-        </div>
-      </Shell>
     </main>
   );
 }
 
 /* ------------------------------------------------------------------ *
- * Screen: Recursos
+ * Screen: página no encontrada
  * ------------------------------------------------------------------ */
 
-function RecursosScreen({ navigate }) {
-  const [filter, setFilter] = useState('Todo');
-  const rows = useMemo(
-    () => (filter === 'Todo' ? RECURSOS : RECURSOS.filter((r) => r.topics.indexOf(filter) !== -1)),
-    [filter]
-  );
-
+function NotFoundScreen({ navigate }) {
   return (
     <main id="contenido">
-      <Shell pad={`clamp(48px,7vw,100px) ${GUTTER} 0`}>
-        <MonoLabel tone="indigo">Recursos</MonoLabel>
+      <Shell pad={`clamp(56px,9vw,120px) ${GUTTER} clamp(64px,9vw,120px)`}>
+        <MonoLabel tone="indigo">Error 404</MonoLabel>
         <h1 className="cns-product-display" style={{
           margin: '20px 0 0', maxWidth: '16ch', fontSize: 'clamp(34px,6.4vw,72px)',
           letterSpacing: '-0.03em', textWrap: 'balance'
         }}>
-          Guías para llegar en regla
+          Página no encontrada
         </h1>
         <p className="cns-body-large" style={{
           margin: '24px 0 0', maxWidth: '58ch', color: 'var(--text-secondary)',
           fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
         }}>
-          Checklists, plantillas y análisis prácticos para equipos legales, de seguridad y de marketing.
+          La dirección que abriste no existe en este sitio. Revisa que esté bien escrita o vuelve al inicio.
         </p>
-        <div role="group" aria-label="Filtrar por tema" style={{ display: 'flex', flexWrap: 'wrap', gap: 10, marginTop: 40 }}>
-          {RECURSO_FILTERS.map((f) => (
-            <BlogFilterChip key={f} label={f} active={filter === f} onClick={() => setFilter(f)} />
-          ))}
+        <div style={{
+          display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px 32px', marginTop: 40
+        }}>
+          <Button variant="primary" onClick={() => navigate('inicio')}>Ir al inicio</Button>
+          <a {...navLinkProps('demo', navigate)} style={{ fontSize: 16, color: 'var(--color-ink)' }}>
+            Probar la demo
+          </a>
         </div>
       </Shell>
-
-      <Shell pad={`clamp(32px,5vw,56px) ${GUTTER} clamp(64px,9vw,120px)`}>
-        <div style={{ overflowX: 'auto' }}>
-          <ResearchTable rows={rows} />
-        </div>
-      </Shell>
-
-      <DarkFeatureBand
-        tone="slate"
-        eyebrow="Del papel al producto"
-        heading={bandHeading("Lo que explican las guías, funcionando")}
-        body="Captura un consentimiento, revísalo en el ledger y responde una solicitud de derechos en la demo: es el producto real, con datos de ejemplo, en tu navegador."
-        actions={
-          <Fragment>
-            <Button variant="primary-inverse" onClick={() => navigate('demo')}>Probar la demo</Button>
-            <a
-              data-plain {...navLinkProps('demo', navigate, BOOKING)}
-              style={{ color: 'var(--color-on-dark)', fontSize: 16 }}
-            >Agendar una reunión</a>
-          </Fragment>
-        }
-      />
     </main>
   );
 }
@@ -1847,7 +1786,7 @@ const ENTREGABLES = [
 ];
 
 function ImplementacionScreen({ navigate, mobile }) {
-  const bandActions = useBandActions(navigate);
+  const bandActions = useBandActions(navigate, 'implementacion');
   const cols = mobile ? '1fr' : '180px 1fr 1fr';
 
   return (
@@ -2217,6 +2156,7 @@ function ProductDemo({ place, mobile }) {
 const BOOKING_ERRORS = {
   rate: 'Recibimos varias solicitudes desde tu red. Inténtalo de nuevo en una hora.',
   invalid: 'Revisa los datos marcados e inténtalo de nuevo.',
+  rejected: 'No pudimos aceptar los datos tal como están. Revísalos e inténtalo de nuevo.',
   failed: 'No pudimos enviar tu solicitud. Inténtalo de nuevo en unos minutos.'
 };
 
@@ -2227,6 +2167,25 @@ function bookingFieldError(field, value) {
     return 'Escribe un correo válido.';
   }
   return null;
+}
+
+/* What to say under a field the app rejected. Its own messages are in English
+   and written for developers, so the field gets ours. */
+const BOOKING_REJECTED = {
+  contact_email: 'El correo no es válido. Revisa que esté bien escrito.'
+};
+
+/** Names of the form fields a 422 from the app points at. FastAPI answers
+ *  `{ detail: [{ loc: ['body', 'contact_email'], … }] }`. */
+async function rejectedFields(response) {
+  try {
+    const body = await response.json();
+    const names = (Array.isArray(body.detail) ? body.detail : [])
+      .map((item) => (Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : null));
+    return DEMO_FIELDS.map((field) => field.name).filter((name) => names.indexOf(name) !== -1);
+  } catch (cause) {
+    return [];
+  }
 }
 
 /**
@@ -2264,11 +2223,15 @@ function BookingForm({ onSent }) {
       if (message) found[field.name] = message;
     }
     setErrors(found);
+    const form = e.currentTarget;
+    const focusField = (name) => {
+      const input = form.elements.namedItem(name);
+      if (input && input.focus) input.focus();
+    };
     const first = DEMO_FIELDS.find((field) => found[field.name]);
     if (first) {
       setProblem(BOOKING_ERRORS.invalid);
-      const input = e.currentTarget.elements.namedItem(first.name);
-      if (input && input.focus) input.focus();
+      focusField(first.name);
       return;
     }
 
@@ -2285,11 +2248,22 @@ function BookingForm({ onSent }) {
         onSent();
         return;
       }
-      setProblem(
-        response.status === 429 ? BOOKING_ERRORS.rate
-          : response.status === 422 ? BOOKING_ERRORS.invalid
-            : BOOKING_ERRORS.failed
-      );
+      if (response.status === 422) {
+        // The app checks more than the form does (an address like a@b..cl passes
+        // here and fails there): mark the fields it names, or say none was named.
+        const rejected = await rejectedFields(response);
+        const marked = {};
+        rejected.forEach((name) => {
+          marked[name] = BOOKING_REJECTED[name] || 'Revisa este campo.';
+        });
+        setErrors(marked);
+        setProblem(rejected.length ? BOOKING_ERRORS.invalid : BOOKING_ERRORS.rejected);
+        setStatus('idle');
+        // The fields are disabled while sending; focus once they are back.
+        if (rejected.length) setTimeout(() => focusField(rejected[0]), 0);
+        return;
+      }
+      setProblem(response.status === 429 ? BOOKING_ERRORS.rate : BOOKING_ERRORS.failed);
     } catch (cause) {
       setProblem(BOOKING_ERRORS.failed);
     }
@@ -2345,6 +2319,16 @@ function BookingForm({ onSent }) {
 
 function DemoScreen({ place, mobile }) {
   const [sent, setSent] = useState(false);
+  const receiptRef = useRef(null);
+
+  // The receipt is much shorter than the form it replaces: without this the
+  // viewport is left on the footer and the keyboard focus on nothing.
+  useEffect(() => {
+    const receipt = sent && receiptRef.current;
+    if (!receipt) return;
+    receipt.focus({ preventScroll: true });
+    receipt.scrollIntoView({ block: 'center' });
+  }, [sent]);
 
   return (
     <main id="contenido">
@@ -2380,14 +2364,14 @@ function DemoScreen({ place, mobile }) {
                 margin: '20px 0 0', maxWidth: '16ch', fontSize: 'clamp(32px,5.6vw,60px)',
                 letterSpacing: '-0.03em', textWrap: 'balance'
               }}>
-                ¿Listos para proteger su negocio?
+                ¿Listo para proteger tu negocio?
               </h2>
               <p className="cns-body-large" style={{
                 margin: '24px 0 0', maxWidth: '48ch', color: 'rgba(255,255,255,.72)',
                 fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
               }}>
-                Agendemos una sesión de trabajo de 30 minutos para analizar sus puntos de captura
-                actuales y diseñar un plan de adaptación a la medida de su empresa.
+                Agendemos una sesión de trabajo de 30 minutos para analizar tus puntos de captura
+                actuales y diseñar un plan de adaptación a la medida de tu empresa.
               </p>
               <div style={{
                 marginTop: 'clamp(32px,5vw,48px)', display: 'grid', gap: 14,
@@ -2404,13 +2388,13 @@ function DemoScreen({ place, mobile }) {
                 ))}
               </div>
               <p style={{ margin: 'clamp(32px,5vw,48px) 0 0', fontSize: 14, color: 'rgba(255,255,255,.72)' }}>
-                www.consenty.japs.ing
+                consenty.japs.ing
               </p>
             </div>
 
             <div style={{ flex: '1 1 360px', minWidth: 0 }}>
               {sent ? (
-                <div role="status" style={{
+                <div ref={receiptRef} tabIndex={-1} role="status" style={{
                   background: 'var(--surface-on-dark-panel)', border: '1px solid var(--border-on-dark)',
                   borderRadius: 'var(--radius-md)', padding: 'clamp(24px,3vw,40px)'
                 }}>
@@ -2787,17 +2771,13 @@ function App() {
   const mobile = width < 1080;
   const onLinkClick = useMemo(() => routeLinkHandler(navigate), [navigate]);
 
-  const daysLeft = useMemo(
-    () => Math.max(0, Math.ceil((DEADLINE - new Date()) / 86400000)),
-    []
-  );
+  const daysLeft = useMemo(() => daysUntilDeadline(), []);
 
   const screens = {
     inicio: <HomeScreen navigate={navigate} daysLeft={daysLeft} mobile={mobile} />,
     plataforma: <PlataformaScreen navigate={navigate} mobile={mobile} />,
     modulos: <ModulosScreen navigate={navigate} mobile={mobile} />,
     normativa: <NormativaScreen daysLeft={daysLeft} navigate={navigate} mobile={mobile} />,
-    recursos: <RecursosScreen navigate={navigate} />,
     implementacion: <ImplementacionScreen navigate={navigate} mobile={mobile} />,
     demo: <DemoScreen place={place} mobile={mobile} />,
     verificacion: <VerificacionScreen />
@@ -2808,8 +2788,8 @@ function App() {
       onClick={onLinkClick}
       style={{ background: 'var(--surface-page)', maxWidth: '100vw', overflowX: 'hidden' }}
     >
-      <SiteHeader route={route} navigate={navigate} mobile={mobile} />
-      {screens[route]}
+      <SiteHeader route={route} navigate={navigate} mobile={mobile} daysLeft={daysLeft} />
+      {screens[route] || <NotFoundScreen navigate={navigate} />}
       <SiteFooter navigate={navigate} />
     </div>
   );

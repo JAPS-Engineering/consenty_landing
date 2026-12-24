@@ -3,7 +3,7 @@
 Implementación de `Consenty Web.dc.html`, el design canvas del proyecto Claude Design
 [Consenty Web](https://claude.ai/design/p/3738a235-50c2-4b22-896f-75fb9abe3791).
 
-Sitio estático con ocho pantallas, construido íntegramente sobre el **Consenty Design
+Sitio estático con siete pantallas, construido íntegramente sobre el **Consenty Design
 System** (`_ds/cohere-design-system-8c6d9e32-…/`). Cada pantalla tiene su propia URL real e
 indexable; el SPA se monta encima y navega sin recargar.
 
@@ -22,7 +22,7 @@ GitHub Pages sirve estáticos y no ejecuta build, así que **todo el output se c
 | Ruta | Qué es |
 |---|---|
 | `index.html` | Shell de producción y plantilla de las demás rutas. El bloque entre `<!-- seo:start -->` y `<!-- seo:end -->` lo regenera el build |
-| `app.jsx` | La aplicación completa — chrome, siete pantallas y los dos módulos interactivos |
+| `app.jsx` | La aplicación completa — chrome, las pantallas y los dos módulos interactivos |
 | `seo.json` | Fuente única de `title`, `description` y `path` por ruta |
 | `build.mjs` | Compila el JSX y genera las páginas, el sitemap, `robots.txt` y el manifest |
 | `assets/favicon.svg` | El swoosh terminal del lockup, aislado como marca de pestaña. Los PNG derivados se generan con `rsvg-convert` |
@@ -50,8 +50,11 @@ GitHub Pages sirve estáticos y no ejecuta build, así que **todo el output se c
 
 ## Pantallas
 
-`inicio` · `plataforma` · `modulos` · `normativa` · `recursos` · `implementacion` · `demo` ·
-`verificacion`
+`inicio` · `plataforma` · `modulos` · `normativa` · `implementacion` · `demo` · `verificacion`
+
+`recursos` se retiró el 24-12-2026: listaba guías que no existían. Cuando haya material real,
+se vuelve a agregar la ruta en `NAV` (`app.jsx`) y en `seo.json`. Mientras tanto `/recursos/`
+responde con la página de no encontrada.
 
 `demo` es la demo interactiva del producto y termina en el formulario para agendar una reunión
 (`/demo/#agendar`), que es a donde apuntan los botones "Agendar demo".
@@ -175,7 +178,7 @@ las fuentes siguen viniendo de Google Fonts vía `tokens/fonts.css`. Los tres ti
 - JSON-LD por página: `Organization` + `WebSite` + `WebPage` en todas, `SoftwareApplication`
   en inicio y `BreadcrumbList` en las subpáginas. Solo con datos verificables — sin `email`
   ni `sameAs` hasta que existan un correo y un LinkedIn reales.
-- `<noscript>` con `<h1>`, propuesta de valor y enlaces a las siete rutas, para crawlers que
+- `<noscript>` con `<h1>`, propuesta de valor y enlaces a las rutas, para crawlers que
   no renderizan JS.
 - `robots.txt` apunta a `sitemap.xml`; hay que enviarlo en Google Search Console tras el
   primer despliegue.
@@ -186,7 +189,3 @@ las fuentes siguen viniendo de Google Fonts vía `tokens/fonts.css`. Los tres ti
   `HeroPhotoCard` y `AgentConsoleCard` ya no se usan.
 - **Nombres de clientes inventados** (Andesbank, Vitalis, Nortec, Grupo Araucaria, Cimar) en
   `TrustLogoStrip`. Requieren logos reales y autorización antes de cualquier uso externo.
-- **`BlogFilterChip` usa `--text-card-heading-size` (32px)** como tamaño de fuente, así que los
-  chips de filtro en `recursos` salen a 32px en vez del tamaño de UI. El canvas los dimensiona a
-  32px de **alto**. Es un defecto del componente en el design system; no se parchó aquí para no
-  divergir del sistema.

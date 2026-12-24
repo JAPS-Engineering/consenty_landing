@@ -13,8 +13,6 @@ const {
   Wordmark,
   Button,
   Icon,
-  BlogFilterChip,
-  ResearchTable,
   Input,
   CapabilityCard,
   DarkFeatureBand,
@@ -80,10 +78,13 @@ function CheckRow({
   }, "\u2713"), React.createElement("span", null, children));
 }
 const DEADLINE = new Date('2027-10-15T00:00:00');
+function daysUntilDeadline(now) {
+  return Math.max(0, Math.ceil((DEADLINE - (now || new Date())) / 86400000));
+}
 const BOOKING = {
   hash: 'agendar'
 };
-const NAV = [['inicio', 'Inicio'], ['plataforma', 'Plataforma'], ['modulos', 'Módulos'], ['normativa', 'Normativa'], ['recursos', 'Recursos'], ['implementacion', 'Implementación']];
+const NAV = [['inicio', 'Inicio'], ['plataforma', 'Plataforma'], ['modulos', 'Módulos'], ['normativa', 'Normativa'], ['implementacion', 'Implementación']];
 const ROUTES = NAV.map(([r]) => r).concat('demo', 'verificacion');
 const SEO = window.CONSENTY_SEO && window.CONSENTY_SEO.pages || {};
 const SITE = window.CONSENTY_SEO && window.CONSENTY_SEO.site || {};
@@ -106,53 +107,6 @@ const MODULES = [{
   ctaLabel: 'Ver portal',
   anchor: 'portal'
 }];
-const NORMATIVA_ROWS = [{
-  title: 'Ley 21.719 — nuevo marco de protección de datos personales',
-  topics: ['Vigencia'],
-  date: '15 oct 2027'
-}, {
-  title: 'Agencia de Protección de Datos Personales (APDP): facultades',
-  topics: ['Fiscalización'],
-  date: '2026'
-}, {
-  title: 'Responsabilidad proactiva: qué debes poder demostrar',
-  topics: ['Obligaciones'],
-  date: 'Ago 2026'
-}, {
-  title: 'Derechos BARCOP y el plazo de 30 días',
-  topics: ['Derechos'],
-  date: 'Ago 2026'
-}, {
-  title: 'Escala de sanciones e infracciones gravísimas',
-  topics: ['Riesgo'],
-  date: 'Ago 2026'
-}];
-const RECURSOS = [{
-  title: 'Checklist: llegar en regla al 15 de octubre de 2027',
-  topics: ['Normativa'],
-  date: 'Ago 2026'
-}, {
-  title: 'Cómo reemplazar casillas pre-marcadas sin perder conversión',
-  topics: ['Consentimiento'],
-  date: 'Ago 2026'
-}, {
-  title: 'Responder una solicitud BARCOP en menos de 30 días',
-  topics: ['Derechos BARCOP'],
-  date: 'Jul 2026'
-}, {
-  title: 'Qué exige la APDP en un expediente de evidencia',
-  topics: ['Normativa'],
-  date: 'Jun 2026'
-}, {
-  title: 'Plantilla de finalidades y bases de licitud para retail',
-  topics: ['Consentimiento'],
-  date: 'Jun 2026'
-}, {
-  title: 'Integrar el widget de captura en un formulario web',
-  topics: ['Implementación'],
-  date: 'May 2026'
-}];
-const RECURSO_FILTERS = ['Todo', 'Normativa', 'Consentimiento', 'Derechos BARCOP', 'Implementación'];
 const PILARES = [['01', 'Derechos de titulares con sus plazos', 'Consenty gestiona las solicitudes de derechos —acceso, rectificación, supresión, oposición, portabilidad y decisiones automatizadas— con los plazos legales, prórroga, bloqueo y recordatorios. Cada respuesta emite un documento PDF verificable con código QR.'], ['02', 'Gestión dinámica de datos', 'En lugar de guardar archivos estáticos, el sistema usa registros estructurados, encadenados por hash y exportables en CSV, JSON y XML. Los comprobantes se generan on-demand desde el registro, así que reflejan siempre el estado real del consentimiento.'], ['03', 'Accesible para toda empresa', 'Pensado para empresas que no tienen grandes departamentos de TI. Un widget que se pega en el formulario, webhooks firmados y una API liviana bastan para integrar la captura en un sitio web.']];
 const RIESGOS = [['Infracción gravísima', '20.000 UTM', 'Hasta ~$1.400 millones CLP por infracción, más daño reputacional directo.'], ['Reincidencia', '4% de los ingresos', 'Hasta 4% de los ingresos anuales por ventas, o multa triplicada.'], ['Medida accesoria', '30 días de suspensión', 'Suspensión de las operaciones de tratamiento de datos.'], ['Registro público', 'Registro de sancionados', 'Inscripción en el Registro Nacional de Sanciones de la APDP, afectando la confianza comercial.']];
 const ETAPAS = [['Etapa 1', 'Diagnóstico', 'Mapeo de los puntos de captura de datos existentes y de las bases de licitud vigentes.', 'Entregable: inventario de puntos de captura y pendientes priorizados.'], ['Etapa 2', 'Configuración', 'Setup de Consenty, finalidades, versiones de términos y reglas de consentimiento.', 'Entregable: ambiente configurado y textos de consentimiento aprobados por legal.'], ['Etapa 3', 'Integración', 'Instalación del widget en tus formularios web y conexión con tus sistemas por webhooks firmados y API.', 'Entregable: capturas en producción con sello de tiempo y hash de evidencia.'], ['Etapa 4', 'Despliegue', 'Portal BARCOP activo para titulares y capacitación al DPO o equipo legal.', 'Entregable: portal público, panel DPO operativo y primer expediente exportado.']];
@@ -188,22 +142,27 @@ const DEMO_FIELDS = [{
   max: 1000,
   placeholder: 'Sitio web, e-commerce, formularios de contacto…'
 }];
-const FOOTER_COLUMNS = [['Plataforma', [['Captura integrada', 'modulos'], ['Panel DPO', 'modulos'], ['Portal de titulares', 'modulos'], ['Evidencia y auditoría', 'plataforma']]], ['Recursos', [['Guías y checklists', 'recursos'], ['Normativa', 'normativa'], ['Implementación', 'implementacion'], ['Verificación de formularios', 'verificacion']]], ['Empresa', [['Demo interactiva', 'demo'], ['Agendar una reunión', 'demo', BOOKING]]]];
+const FOOTER_COLUMNS = [['Plataforma', [['Captura integrada', 'modulos'], ['Panel DPO', 'modulos'], ['Portal de titulares', 'modulos'], ['Evidencia y auditoría', 'plataforma']]], ['Recursos', [['Normativa', 'normativa'], ['Implementación', 'implementacion'], ['Verificación de formularios', 'verificacion']]], ['Empresa', [['Demo interactiva', 'demo'], ['Agendar una reunión', 'demo', BOOKING]]]];
 function hrefFor(route, target) {
   const base = route === 'inicio' ? '/' : '/' + route + '/';
   if (!target) return base;
   return base + (target.search ? '?' + target.search : '') + (target.hash ? '#' + target.hash : '');
 }
+const NOT_FOUND = 'no-encontrada';
 function readRoute() {
-  const slug = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '');
+  const slug = (window.location.pathname || '/').replace(/(^|\/)index\.html$/, '').replace(/^\/+|\/+$/g, '');
   if (!slug) return 'inicio';
-  return ROUTES.indexOf(slug) !== -1 ? slug : 'inicio';
+  return ROUTES.indexOf(slug) !== -1 ? slug : NOT_FOUND;
 }
 (function redirectLegacyHash() {
   const raw = (window.location.hash || '').replace(/^#\/?/, '');
   if (raw && ROUTES.indexOf(raw) !== -1) window.location.replace(hrefFor(raw));
 })();
 function syncHead(route) {
+  if (route === NOT_FOUND) {
+    document.title = 'Página no encontrada — ' + (SITE.name || 'Consenty');
+    return;
+  }
   const page = SEO[route];
   if (!page) return;
   const origin = SITE.origin || window.location.origin;
@@ -311,23 +270,9 @@ const preventDefault = e => e.preventDefault();
 const LOGIN_URL = 'https://app.consenty.japs.ing/login';
 const API_ORIGIN = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) ? '' : 'https://app.consenty.japs.ing';
 const BAR_KEY = 'consenty:deadline-bar-dismissed';
-const pad2 = n => String(n).padStart(2, '0');
-function useCountdown(target) {
-  const [remaining, setRemaining] = useState(() => Math.max(0, target - new Date()));
-  useEffect(() => {
-    const id = setInterval(() => setRemaining(Math.max(0, target - new Date())), 1000);
-    return () => clearInterval(id);
-  }, [target]);
-  const totalSeconds = Math.floor(remaining / 1000);
-  return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor(totalSeconds % 86400 / 3600),
-    minutes: Math.floor(totalSeconds % 3600 / 60),
-    seconds: totalSeconds % 60
-  };
-}
 function DeadlineBar({
-  onNavigate
+  onNavigate,
+  daysLeft
 }) {
   const [visible, setVisible] = useState(() => {
     try {
@@ -336,12 +281,6 @@ function DeadlineBar({
       return true;
     }
   });
-  const {
-    days,
-    hours,
-    minutes,
-    seconds
-  } = useCountdown(DEADLINE);
   const dismiss = () => {
     setVisible(false);
     try {
@@ -379,12 +318,7 @@ function DeadlineBar({
       textWrap: 'pretty'
     }
   }, "La Ley 21.719 de protecci\xF3n de datos personales entra en vigencia el 15 de octubre de 2027."), React.createElement("span", {
-    role: "timer",
-    "aria-label": `Quedan ${days} días, ${hours} horas, ${minutes} minutos y ${seconds} segundos`,
     style: {
-      display: 'inline-flex',
-      alignItems: 'baseline',
-      gap: '.5em',
       whiteSpace: 'nowrap',
       background: 'var(--color-coral)',
       color: '#fff',
@@ -396,7 +330,7 @@ function DeadlineBar({
       letterSpacing: '.01em',
       fontVariantNumeric: 'tabular-nums'
     }
-  }, React.createElement("span", null, days, "d"), React.createElement("span", null, pad2(hours), ":", pad2(minutes), ":", pad2(seconds))), React.createElement("a", _extends({}, navLinkProps('normativa', onNavigate), {
+  }, "Quedan ", daysLeft, " d\xEDas"), React.createElement("a", _extends({}, navLinkProps('normativa', onNavigate), {
     style: {
       fontSize: 13.5,
       color: 'var(--color-ink)',
@@ -422,7 +356,8 @@ function DeadlineBar({
 function SiteHeader({
   route,
   navigate,
-  mobile
+  mobile,
+  daysLeft
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -431,6 +366,17 @@ function SiteHeader({
   useEffect(() => {
     setMenuOpen(false);
   }, [route]);
+  const menuButton = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = e => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      if (menuButton.current) menuButton.current.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
   const linkColor = r => route === r ? 'var(--color-ink)' : 'var(--text-secondary)';
   return React.createElement("div", {
     style: {
@@ -440,7 +386,8 @@ function SiteHeader({
       background: 'var(--surface-page)'
     }
   }, React.createElement(DeadlineBar, {
-    onNavigate: navigate
+    onNavigate: navigate,
+    daysLeft: daysLeft
   }), React.createElement("div", {
     style: {
       borderBottom: '1px solid var(--border-utility)'
@@ -504,6 +451,7 @@ function SiteHeader({
     size: "sm",
     onClick: () => navigate('demo', BOOKING)
   }, "Agendar demo"))), mobile && React.createElement("button", {
+    ref: menuButton,
     onClick: () => setMenuOpen(v => !v),
     "aria-label": "Men\xFA",
     "aria-expanded": menuOpen,
@@ -657,62 +605,7 @@ function SiteFooter({
       color: 'var(--text-muted)',
       fontSize: 12
     }
-  }, React.createElement("span", null, "\xA9 2026 Consenty SpA \xB7 Santiago de Chile"), React.createElement("span", {
-    style: {
-      display: 'flex',
-      alignItems: 'center',
-      gap: 16
-    }
-  }, React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    "aria-label": "LinkedIn de Consenty",
-    style: {
-      color: 'inherit',
-      display: 'flex',
-      alignItems: 'center',
-      opacity: .72
-    }
-  }, React.createElement(Icon, {
-    name: "linkedin",
-    size: 18,
-    tone: "light"
-  })), React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    "aria-label": "Escribir a Consenty por correo",
-    style: {
-      color: 'inherit',
-      display: 'flex',
-      alignItems: 'center',
-      opacity: .72
-    }
-  }, React.createElement(Icon, {
-    name: "mail",
-    size: 18,
-    tone: "light"
-  }))), React.createElement("span", {
-    style: {
-      display: 'flex',
-      gap: 24
-    }
-  }, React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    style: {
-      color: 'inherit'
-    }
-  }, "Privacidad"), React.createElement("a", {
-    href: "#",
-    "data-plain": true,
-    onClick: preventDefault,
-    style: {
-      color: 'inherit'
-    }
-  }, "T\xE9rminos")))));
+  }, React.createElement("span", null, "\xA9 2026 Consenty SpA \xB7 Santiago de Chile"))));
 }
 const APP_DEMO = '/app-demo/';
 const DEMO_SOURCE = 'consenty-demo';
@@ -1329,18 +1222,19 @@ function bandHeading(text) {
     }
   }, text);
 }
-function useBandActions(navigate) {
+function useBandActions(navigate, current) {
+  const [route, label] = current === 'implementacion' ? ['demo', 'Probar la demo'] : ['implementacion', 'Ver la implementación'];
   return React.createElement(Fragment, null, React.createElement(Button, {
     variant: "primary-inverse",
     onClick: () => navigate('demo', BOOKING)
   }, "Agendar demo"), React.createElement("a", _extends({
     "data-plain": true
-  }, navLinkProps('implementacion', navigate), {
+  }, navLinkProps(route, navigate), {
     style: {
       color: 'var(--color-on-dark)',
       fontSize: 16
     }
-  }), "Ver la implementaci\xF3n"));
+  }), label));
 }
 function ModuleGrid() {
   return React.createElement("div", {
@@ -1942,7 +1836,7 @@ const RISK = {
   medio: {
     label: 'Por vencer',
     color: 'var(--color-warning)',
-    copy: 'Hay prácticas que la ley ya no permite o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
+    copy: 'Hay prácticas que la ley no permitirá o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
     exposure: 'Hasta 20.000 UTM (~$1.400 millones CLP)'
   },
   alto: {
@@ -2236,7 +2130,7 @@ function NormativaScreen({
       color: 'var(--text-secondary)'
     }
   }, body))))), React.createElement(Shell, {
-    pad: `clamp(64px,9vw,120px) ${GUTTER} 0`
+    pad: `clamp(64px,9vw,120px) ${GUTTER}`
   }, React.createElement(ProductSplit, {
     mobile: mobile,
     heading: "El plazo de 30 d\xEDas, dentro del producto",
@@ -2252,36 +2146,18 @@ function NormativaScreen({
   }, React.createElement(DemoLink, {
     navigate: navigate,
     step: "derechos"
-  }, "Presentar y responder una solicitud en la demo"))), React.createElement(Shell, {
-    pad: `clamp(64px,9vw,120px) ${GUTTER}`
-  }, React.createElement("h2", {
-    className: "cns-section-heading",
-    style: {
-      margin: '0 0 40px',
-      maxWidth: '22ch',
-      fontSize: 'clamp(30px,4.4vw,48px)',
-      letterSpacing: '-0.025em'
-    }
-  }, "Documentos y plazos"), React.createElement("div", {
-    style: {
-      overflowX: 'auto'
-    }
-  }, React.createElement(ResearchTable, {
-    rows: NORMATIVA_ROWS
-  }))));
+  }, "Presentar y responder una solicitud en la demo"))));
 }
-function RecursosScreen({
+function NotFoundScreen({
   navigate
 }) {
-  const [filter, setFilter] = useState('Todo');
-  const rows = useMemo(() => filter === 'Todo' ? RECURSOS : RECURSOS.filter(r => r.topics.indexOf(filter) !== -1), [filter]);
   return React.createElement("main", {
     id: "contenido"
   }, React.createElement(Shell, {
-    pad: `clamp(48px,7vw,100px) ${GUTTER} 0`
+    pad: `clamp(56px,9vw,120px) ${GUTTER} clamp(64px,9vw,120px)`
   }, React.createElement(MonoLabel, {
     tone: "indigo"
-  }, "Recursos"), React.createElement("h1", {
+  }, "Error 404"), React.createElement("h1", {
     className: "cns-product-display",
     style: {
       margin: '20px 0 0',
@@ -2290,7 +2166,7 @@ function RecursosScreen({
       letterSpacing: '-0.03em',
       textWrap: 'balance'
     }
-  }, "Gu\xEDas para llegar en regla"), React.createElement("p", {
+  }, "P\xE1gina no encontrada"), React.createElement("p", {
     className: "cns-body-large",
     style: {
       margin: '24px 0 0',
@@ -2299,45 +2175,23 @@ function RecursosScreen({
       fontSize: 'clamp(16px,1.6vw,18px)',
       textWrap: 'pretty'
     }
-  }, "Checklists, plantillas y an\xE1lisis pr\xE1cticos para equipos legales, de seguridad y de marketing."), React.createElement("div", {
-    role: "group",
-    "aria-label": "Filtrar por tema",
+  }, "La direcci\xF3n que abriste no existe en este sitio. Revisa que est\xE9 bien escrita o vuelve al inicio."), React.createElement("div", {
     style: {
       display: 'flex',
       flexWrap: 'wrap',
-      gap: 10,
+      alignItems: 'center',
+      gap: '20px 32px',
       marginTop: 40
     }
-  }, RECURSO_FILTERS.map(f => React.createElement(BlogFilterChip, {
-    key: f,
-    label: f,
-    active: filter === f,
-    onClick: () => setFilter(f)
-  })))), React.createElement(Shell, {
-    pad: `clamp(32px,5vw,56px) ${GUTTER} clamp(64px,9vw,120px)`
-  }, React.createElement("div", {
+  }, React.createElement(Button, {
+    variant: "primary",
+    onClick: () => navigate('inicio')
+  }, "Ir al inicio"), React.createElement("a", _extends({}, navLinkProps('demo', navigate), {
     style: {
-      overflowX: 'auto'
+      fontSize: 16,
+      color: 'var(--color-ink)'
     }
-  }, React.createElement(ResearchTable, {
-    rows: rows
-  }))), React.createElement(DarkFeatureBand, {
-    tone: "slate",
-    eyebrow: "Del papel al producto",
-    heading: bandHeading("Lo que explican las guías, funcionando"),
-    body: "Captura un consentimiento, rev\xEDsalo en el ledger y responde una solicitud de derechos en la demo: es el producto real, con datos de ejemplo, en tu navegador.",
-    actions: React.createElement(Fragment, null, React.createElement(Button, {
-      variant: "primary-inverse",
-      onClick: () => navigate('demo')
-    }, "Probar la demo"), React.createElement("a", _extends({
-      "data-plain": true
-    }, navLinkProps('demo', navigate, BOOKING), {
-      style: {
-        color: 'var(--color-on-dark)',
-        fontSize: 16
-      }
-    }), "Agendar una reuni\xF3n"))
-  }));
+  }), "Probar la demo"))));
 }
 const ENTREGABLES = [{
   key: 'etapa-2',
@@ -2372,7 +2226,7 @@ function ImplementacionScreen({
   navigate,
   mobile
 }) {
-  const bandActions = useBandActions(navigate);
+  const bandActions = useBandActions(navigate, 'implementacion');
   const cols = mobile ? '1fr' : '180px 1fr 1fr';
   return React.createElement("main", {
     id: "contenido"
@@ -2825,6 +2679,7 @@ function ProductDemo({
 const BOOKING_ERRORS = {
   rate: 'Recibimos varias solicitudes desde tu red. Inténtalo de nuevo en una hora.',
   invalid: 'Revisa los datos marcados e inténtalo de nuevo.',
+  rejected: 'No pudimos aceptar los datos tal como están. Revísalos e inténtalo de nuevo.',
   failed: 'No pudimos enviar tu solicitud. Inténtalo de nuevo en unos minutos.'
 };
 function bookingFieldError(field, value) {
@@ -2834,6 +2689,18 @@ function bookingFieldError(field, value) {
     return 'Escribe un correo válido.';
   }
   return null;
+}
+const BOOKING_REJECTED = {
+  contact_email: 'El correo no es válido. Revisa que esté bien escrito.'
+};
+async function rejectedFields(response) {
+  try {
+    const body = await response.json();
+    const names = (Array.isArray(body.detail) ? body.detail : []).map(item => Array.isArray(item.loc) ? item.loc[item.loc.length - 1] : null);
+    return DEMO_FIELDS.map(field => field.name).filter(name => names.indexOf(name) !== -1);
+  } catch (cause) {
+    return [];
+  }
 }
 function BookingForm({
   onSent
@@ -2867,11 +2734,15 @@ function BookingForm({
       if (message) found[field.name] = message;
     }
     setErrors(found);
+    const form = e.currentTarget;
+    const focusField = name => {
+      const input = form.elements.namedItem(name);
+      if (input && input.focus) input.focus();
+    };
     const first = DEMO_FIELDS.find(field => found[field.name]);
     if (first) {
       setProblem(BOOKING_ERRORS.invalid);
-      const input = e.currentTarget.elements.namedItem(first.name);
-      if (input && input.focus) input.focus();
+      focusField(first.name);
       return;
     }
     setStatus('sending');
@@ -2891,7 +2762,19 @@ function BookingForm({
         onSent();
         return;
       }
-      setProblem(response.status === 429 ? BOOKING_ERRORS.rate : response.status === 422 ? BOOKING_ERRORS.invalid : BOOKING_ERRORS.failed);
+      if (response.status === 422) {
+        const rejected = await rejectedFields(response);
+        const marked = {};
+        rejected.forEach(name => {
+          marked[name] = BOOKING_REJECTED[name] || 'Revisa este campo.';
+        });
+        setErrors(marked);
+        setProblem(rejected.length ? BOOKING_ERRORS.invalid : BOOKING_ERRORS.rejected);
+        setStatus('idle');
+        if (rejected.length) setTimeout(() => focusField(rejected[0]), 0);
+        return;
+      }
+      setProblem(response.status === 429 ? BOOKING_ERRORS.rate : BOOKING_ERRORS.failed);
     } catch (cause) {
       setProblem(BOOKING_ERRORS.failed);
     }
@@ -2988,6 +2871,17 @@ function DemoScreen({
   mobile
 }) {
   const [sent, setSent] = useState(false);
+  const receiptRef = useRef(null);
+  useEffect(() => {
+    const receipt = sent && receiptRef.current;
+    if (!receipt) return;
+    receipt.focus({
+      preventScroll: true
+    });
+    receipt.scrollIntoView({
+      block: 'center'
+    });
+  }, [sent]);
   return React.createElement("main", {
     id: "contenido"
   }, React.createElement(Shell, {
@@ -3046,7 +2940,7 @@ function DemoScreen({
       letterSpacing: '-0.03em',
       textWrap: 'balance'
     }
-  }, "\xBFListos para proteger su negocio?"), React.createElement("p", {
+  }, "\xBFListo para proteger tu negocio?"), React.createElement("p", {
     className: "cns-body-large",
     style: {
       margin: '24px 0 0',
@@ -3055,7 +2949,7 @@ function DemoScreen({
       fontSize: 'clamp(16px,1.6vw,18px)',
       textWrap: 'pretty'
     }
-  }, "Agendemos una sesi\xF3n de trabajo de 30 minutos para analizar sus puntos de captura actuales y dise\xF1ar un plan de adaptaci\xF3n a la medida de su empresa."), React.createElement("div", {
+  }, "Agendemos una sesi\xF3n de trabajo de 30 minutos para analizar tus puntos de captura actuales y dise\xF1ar un plan de adaptaci\xF3n a la medida de tu empresa."), React.createElement("div", {
     style: {
       marginTop: 'clamp(32px,5vw,48px)',
       display: 'grid',
@@ -3079,12 +2973,14 @@ function DemoScreen({
       fontSize: 14,
       color: 'rgba(255,255,255,.72)'
     }
-  }, "www.consenty.japs.ing")), React.createElement("div", {
+  }, "consenty.japs.ing")), React.createElement("div", {
     style: {
       flex: '1 1 360px',
       minWidth: 0
     }
   }, sent ? React.createElement("div", {
+    ref: receiptRef,
+    tabIndex: -1,
     role: "status",
     style: {
       background: 'var(--surface-on-dark-panel)',
@@ -3563,7 +3459,7 @@ function App() {
   const width = useViewportWidth();
   const mobile = width < 1080;
   const onLinkClick = useMemo(() => routeLinkHandler(navigate), [navigate]);
-  const daysLeft = useMemo(() => Math.max(0, Math.ceil((DEADLINE - new Date()) / 86400000)), []);
+  const daysLeft = useMemo(() => daysUntilDeadline(), []);
   const screens = {
     inicio: React.createElement(HomeScreen, {
       navigate: navigate,
@@ -3582,9 +3478,6 @@ function App() {
       daysLeft: daysLeft,
       navigate: navigate,
       mobile: mobile
-    }),
-    recursos: React.createElement(RecursosScreen, {
-      navigate: navigate
     }),
     implementacion: React.createElement(ImplementacionScreen, {
       navigate: navigate,
@@ -3606,8 +3499,11 @@ function App() {
   }, React.createElement(SiteHeader, {
     route: route,
     navigate: navigate,
-    mobile: mobile
-  }), screens[route], React.createElement(SiteFooter, {
+    mobile: mobile,
+    daysLeft: daysLeft
+  }), screens[route] || React.createElement(NotFoundScreen, {
+    navigate: navigate
+  }), React.createElement(SiteFooter, {
     navigate: navigate
   }));
 }

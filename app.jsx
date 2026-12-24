@@ -486,6 +486,20 @@ function SiteHeader({ route, navigate, mobile, daysLeft }) {
   );
 }
 
+/* The privacy policy that covers Consenty is JAPS Engineering's, published on
+   japs.ing; this site has no text of its own. It opens in a new tab so a
+   half-filled booking form is not lost, and says so to a screen reader. */
+const PRIVACY_URL = 'https://japs.ing/privacidad/';
+
+function PrivacyLink({ style, children }) {
+  return (
+    <a href={PRIVACY_URL} target="_blank" rel="noopener" style={style}>
+      {children}
+      <span className="cns-visually-hidden"> (se abre en una pestaña nueva)</span>
+    </a>
+  );
+}
+
 function SiteFooter({ navigate }) {
   return (
     <footer style={{ background: 'var(--surface-inverse)', color: 'var(--color-on-dark)' }}>
@@ -530,6 +544,7 @@ function SiteFooter({ navigate }) {
           justifyContent: 'space-between', gap: '12px 24px', color: 'var(--text-muted)', fontSize: 12
         }}>
           <span>© 2026 Consenty SpA · Santiago de Chile</span>
+          <PrivacyLink style={{ color: 'inherit' }}>Política de privacidad</PrivacyLink>
         </div>
       </div>
     </footer>
@@ -2310,7 +2325,9 @@ function BookingForm({ onSent }) {
           {sending ? 'Enviando…' : 'Agendar demo comercial'}
         </Button>
         <span style={{ flex: '1 1 200px', fontSize: 13, color: 'var(--text-secondary)', textWrap: 'pretty' }}>
-          Tus datos llegan al equipo de Consenty para coordinar la reunión.
+          Al enviar aceptas que el equipo de Consenty use estos datos para contactarte y coordinar
+          la reunión.{' '}
+          <PrivacyLink style={{ color: 'var(--color-ink)' }}>Política de privacidad de JAPS Engineering</PrivacyLink>
         </span>
       </div>
     </form>

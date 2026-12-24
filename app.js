@@ -517,6 +517,20 @@ function SiteHeader({
     variant: "primary"
   }, navLinkProps('demo', navigate, BOOKING)), "Agendar demo")))));
 }
+const PRIVACY_URL = 'https://japs.ing/privacidad/';
+function PrivacyLink({
+  style,
+  children
+}) {
+  return React.createElement("a", {
+    href: PRIVACY_URL,
+    target: "_blank",
+    rel: "noopener",
+    style: style
+  }, children, React.createElement("span", {
+    className: "cns-visually-hidden"
+  }, " (se abre en una pesta\xF1a nueva)"));
+}
 function SiteFooter({
   navigate
 }) {
@@ -603,7 +617,11 @@ function SiteFooter({
       color: 'var(--text-muted)',
       fontSize: 12
     }
-  }, React.createElement("span", null, "\xA9 2026 Consenty SpA \xB7 Santiago de Chile"))));
+  }, React.createElement("span", null, "\xA9 2026 Consenty SpA \xB7 Santiago de Chile"), React.createElement(PrivacyLink, {
+    style: {
+      color: 'inherit'
+    }
+  }, "Pol\xEDtica de privacidad"))));
 }
 const APP_DEMO = '/app-demo/';
 const DEMO_SOURCE = 'consenty-demo';
@@ -2857,7 +2875,11 @@ function BookingForm({
       color: 'var(--text-secondary)',
       textWrap: 'pretty'
     }
-  }, "Tus datos llegan al equipo de Consenty para coordinar la reuni\xF3n.")));
+  }, "Al enviar aceptas que el equipo de Consenty use estos datos para contactarte y coordinar la reuni\xF3n.", ' ', React.createElement(PrivacyLink, {
+    style: {
+      color: 'var(--color-ink)'
+    }
+  }, "Pol\xEDtica de privacidad de JAPS Engineering"))));
 }
 function DemoScreen({
   place,

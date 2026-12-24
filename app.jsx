@@ -388,6 +388,19 @@ function SiteHeader({ route, navigate, mobile, daysLeft }) {
   useEffect(() => { if (!mobile) setMenuOpen(false); }, [mobile]);
   useEffect(() => { setMenuOpen(false); }, [route]);
 
+  // Escape closes the panel and hands the focus back to the button that opened it.
+  const menuButton = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = (e) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      if (menuButton.current) menuButton.current.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
+
   const linkColor = (r) => (route === r ? 'var(--color-ink)' : 'var(--text-secondary)');
 
   return (
@@ -432,6 +445,7 @@ function SiteHeader({ route, navigate, mobile, daysLeft }) {
 
           {mobile && (
             <button
+              ref={menuButton}
               onClick={() => setMenuOpen((v) => !v)}
               aria-label="Menú" aria-expanded={menuOpen} aria-controls="menu-movil"
               style={{
@@ -1018,14 +1032,19 @@ function bandHeading(text) {
   return <span style={{ display: 'block', fontSize: 'clamp(32px,5.6vw,60px)', textWrap: 'balance' }}>{text}</span>;
 }
 
-function useBandActions(navigate) {
+/** `current` is the screen the band sits on: its second action never links to
+ *  the page the visitor is already reading. */
+function useBandActions(navigate, current) {
+  const [route, label] = current === 'implementacion'
+    ? ['demo', 'Probar la demo']
+    : ['implementacion', 'Ver la implementación'];
   return (
     <Fragment>
       <Button variant="primary-inverse" onClick={() => navigate('demo', BOOKING)}>Agendar demo</Button>
       <a
-        data-plain {...navLinkProps('implementacion', navigate)}
+        data-plain {...navLinkProps(route, navigate)}
         style={{ color: 'var(--color-on-dark)', fontSize: 16 }}
-      >Ver la implementación</a>
+      >{label}</a>
     </Fragment>
   );
 }
@@ -1767,7 +1786,7 @@ const ENTREGABLES = [
 ];
 
 function ImplementacionScreen({ navigate, mobile }) {
-  const bandActions = useBandActions(navigate);
+  const bandActions = useBandActions(navigate, 'implementacion');
   const cols = mobile ? '1fr' : '180px 1fr 1fr';
 
   return (
@@ -2345,14 +2364,14 @@ function DemoScreen({ place, mobile }) {
                 margin: '20px 0 0', maxWidth: '16ch', fontSize: 'clamp(32px,5.6vw,60px)',
                 letterSpacing: '-0.03em', textWrap: 'balance'
               }}>
-                ¿Listos para proteger su negocio?
+                ¿Listo para proteger tu negocio?
               </h2>
               <p className="cns-body-large" style={{
                 margin: '24px 0 0', maxWidth: '48ch', color: 'rgba(255,255,255,.72)',
                 fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
               }}>
-                Agendemos una sesión de trabajo de 30 minutos para analizar sus puntos de captura
-                actuales y diseñar un plan de adaptación a la medida de su empresa.
+                Agendemos una sesión de trabajo de 30 minutos para analizar tus puntos de captura
+                actuales y diseñar un plan de adaptación a la medida de tu empresa.
               </p>
               <div style={{
                 marginTop: 'clamp(32px,5vw,48px)', display: 'grid', gap: 14,

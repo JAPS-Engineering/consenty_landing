@@ -366,6 +366,17 @@ function SiteHeader({
   useEffect(() => {
     setMenuOpen(false);
   }, [route]);
+  const menuButton = useRef(null);
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    const onKey = e => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      if (menuButton.current) menuButton.current.focus();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [menuOpen]);
   const linkColor = r => route === r ? 'var(--color-ink)' : 'var(--text-secondary)';
   return React.createElement("div", {
     style: {
@@ -440,6 +451,7 @@ function SiteHeader({
     size: "sm",
     onClick: () => navigate('demo', BOOKING)
   }, "Agendar demo"))), mobile && React.createElement("button", {
+    ref: menuButton,
     onClick: () => setMenuOpen(v => !v),
     "aria-label": "Men\xFA",
     "aria-expanded": menuOpen,
@@ -1210,18 +1222,19 @@ function bandHeading(text) {
     }
   }, text);
 }
-function useBandActions(navigate) {
+function useBandActions(navigate, current) {
+  const [route, label] = current === 'implementacion' ? ['demo', 'Probar la demo'] : ['implementacion', 'Ver la implementación'];
   return React.createElement(Fragment, null, React.createElement(Button, {
     variant: "primary-inverse",
     onClick: () => navigate('demo', BOOKING)
   }, "Agendar demo"), React.createElement("a", _extends({
     "data-plain": true
-  }, navLinkProps('implementacion', navigate), {
+  }, navLinkProps(route, navigate), {
     style: {
       color: 'var(--color-on-dark)',
       fontSize: 16
     }
-  }), "Ver la implementaci\xF3n"));
+  }), label));
 }
 function ModuleGrid() {
   return React.createElement("div", {
@@ -2213,7 +2226,7 @@ function ImplementacionScreen({
   navigate,
   mobile
 }) {
-  const bandActions = useBandActions(navigate);
+  const bandActions = useBandActions(navigate, 'implementacion');
   const cols = mobile ? '1fr' : '180px 1fr 1fr';
   return React.createElement("main", {
     id: "contenido"
@@ -2927,7 +2940,7 @@ function DemoScreen({
       letterSpacing: '-0.03em',
       textWrap: 'balance'
     }
-  }, "\xBFListos para proteger su negocio?"), React.createElement("p", {
+  }, "\xBFListo para proteger tu negocio?"), React.createElement("p", {
     className: "cns-body-large",
     style: {
       margin: '24px 0 0',
@@ -2936,7 +2949,7 @@ function DemoScreen({
       fontSize: 'clamp(16px,1.6vw,18px)',
       textWrap: 'pretty'
     }
-  }, "Agendemos una sesi\xF3n de trabajo de 30 minutos para analizar sus puntos de captura actuales y dise\xF1ar un plan de adaptaci\xF3n a la medida de su empresa."), React.createElement("div", {
+  }, "Agendemos una sesi\xF3n de trabajo de 30 minutos para analizar tus puntos de captura actuales y dise\xF1ar un plan de adaptaci\xF3n a la medida de tu empresa."), React.createElement("div", {
     style: {
       marginTop: 'clamp(32px,5vw,48px)',
       display: 'grid',

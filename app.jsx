@@ -438,7 +438,7 @@ function SiteHeader({ route, navigate, mobile, daysLeft }) {
                 <a href={LOGIN_URL} data-plain style={{ fontSize: 14, color: 'var(--text-secondary)' }}>
                   Ingresar
                 </a>
-                <Button variant="primary" size="sm" onClick={() => navigate('demo', BOOKING)}>Agendar demo</Button>
+                <Button variant="primary" size="sm" {...navLinkProps('demo', navigate, BOOKING)}>Agendar demo</Button>
               </div>
             </Fragment>
           )}
@@ -477,12 +477,26 @@ function SiteHeader({ route, navigate, mobile, daysLeft }) {
               Ingresar
             </a>
             <div style={{ marginTop: 20 }}>
-              <Button variant="primary" onClick={() => navigate('demo', BOOKING)}>Agendar demo</Button>
+              <Button variant="primary" {...navLinkProps('demo', navigate, BOOKING)}>Agendar demo</Button>
             </div>
           </div>
         </div>
       )}
     </div>
+  );
+}
+
+/* The privacy policy that covers Consenty is JAPS Engineering's, published on
+   japs.ing; this site has no text of its own. It opens in a new tab so a
+   half-filled booking form is not lost, and says so to a screen reader. */
+const PRIVACY_URL = 'https://japs.ing/privacidad/';
+
+function PrivacyLink({ style, children }) {
+  return (
+    <a href={PRIVACY_URL} target="_blank" rel="noopener" style={style}>
+      {children}
+      <span className="cns-visually-hidden"> (se abre en una pestaña nueva)</span>
+    </a>
   );
 }
 
@@ -530,6 +544,7 @@ function SiteFooter({ navigate }) {
           justifyContent: 'space-between', gap: '12px 24px', color: 'var(--text-muted)', fontSize: 12
         }}>
           <span>© 2026 Consenty SpA · Santiago de Chile</span>
+          <PrivacyLink style={{ color: 'inherit' }}>Política de privacidad</PrivacyLink>
         </div>
       </div>
     </footer>
@@ -1040,7 +1055,7 @@ function useBandActions(navigate, current) {
     : ['implementacion', 'Ver la implementación'];
   return (
     <Fragment>
-      <Button variant="primary-inverse" onClick={() => navigate('demo', BOOKING)}>Agendar demo</Button>
+      <Button variant="primary-inverse" {...navLinkProps('demo', navigate, BOOKING)}>Agendar demo</Button>
       <a
         data-plain {...navLinkProps(route, navigate)}
         style={{ color: 'var(--color-on-dark)', fontSize: 16 }}
@@ -1095,8 +1110,8 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center',
           gap: '20px 32px', marginTop: 40
         }}>
-          <Button variant="primary" onClick={() => navigate('demo')}>Probar la demo</Button>
-          <Button variant="secondary" onClick={() => navigate('demo', BOOKING)}>Agendar una reunión</Button>
+          <Button variant="primary" {...navLinkProps('demo', navigate)}>Probar la demo</Button>
+          <Button variant="secondary" {...navLinkProps('demo', navigate, BOOKING)}>Agendar una reunión</Button>
         </div>
         <div style={{
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center',
@@ -1749,7 +1764,7 @@ function NotFoundScreen({ navigate }) {
         <div style={{
           display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px 32px', marginTop: 40
         }}>
-          <Button variant="primary" onClick={() => navigate('inicio')}>Ir al inicio</Button>
+          <Button variant="primary" {...navLinkProps('inicio', navigate)}>Ir al inicio</Button>
           <a {...navLinkProps('demo', navigate)} style={{ fontSize: 16, color: 'var(--color-ink)' }}>
             Probar la demo
           </a>
@@ -1841,7 +1856,7 @@ function ImplementacionScreen({ navigate, mobile }) {
         </p>
         <ScreenTour
           items={ENTREGABLES} name="Entregables por etapa" mobile={mobile}
-          cta={() => <Button variant="secondary" onClick={() => navigate('demo')}>Probar la demo</Button>}
+          cta={() => <Button variant="secondary" {...navLinkProps('demo', navigate)}>Probar la demo</Button>}
         />
       </Shell>
 
@@ -2278,7 +2293,7 @@ function BookingForm({ onSent }) {
     }}>
       <h3 className="cns-card-heading" style={{ margin: 0, fontWeight: 400 }}>Cuéntanos de tu operación</h3>
       <p style={{ margin: 0, fontSize: 'var(--text-body-size)', color: 'var(--text-secondary)' }}>
-        Te contactamos dentro de un día hábil para coordinar la sesión.
+        Te escribiremos al correo que nos dejes para coordinar la sesión.
       </p>
       <div style={{
         display: 'grid', gap: 'var(--space-lg)',
@@ -2310,7 +2325,9 @@ function BookingForm({ onSent }) {
           {sending ? 'Enviando…' : 'Agendar demo comercial'}
         </Button>
         <span style={{ flex: '1 1 200px', fontSize: 13, color: 'var(--text-secondary)', textWrap: 'pretty' }}>
-          Tus datos llegan al equipo de Consenty para coordinar la reunión.
+          Al enviar aceptas que el equipo de Consenty use estos datos para contactarte y coordinar
+          la reunión.{' '}
+          <PrivacyLink style={{ color: 'var(--color-ink)' }}>Política de privacidad de JAPS Engineering</PrivacyLink>
         </span>
       </div>
     </form>
@@ -2403,7 +2420,7 @@ function DemoScreen({ place, mobile }) {
                     Gracias, te escribimos pronto
                   </h3>
                   <p className="cns-body" style={{ margin: '12px 0 0', color: 'rgba(255,255,255,.72)' }}>
-                    Te contactamos dentro de un día hábil para coordinar la sesión de 30 minutos.
+                    Te escribiremos al correo que nos dejaste para coordinar la sesión de 30 minutos.
                   </p>
                 </div>
               ) : (

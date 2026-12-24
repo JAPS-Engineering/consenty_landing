@@ -2,7 +2,7 @@
   "site": {
     "origin": "https://consenty.japs.ing",
     "name": "Consenty",
-    "legalName": "Consenty SpA",
+    "legalName": "JAPS Engineering SpA",
     "locale": "es_CL",
     "lang": "es-CL",
     "ogImage": "/assets/og-image.png",
@@ -50,6 +50,12 @@
       "nav": "Verificación de formularios",
       "title": "Verificación de formularios — Consenty",
       "description": "Cómo protege Consenty el registro de consentimientos con un desafío de seguridad invisible antes de enviar el código, y qué hacer si tu formulario quedó bloqueado."
+    },
+    "privacidad": {
+      "path": "/privacidad/",
+      "nav": "Política de privacidad",
+      "title": "Política de privacidad — Consenty",
+      "description": "Qué datos personales trata Consenty, con qué finalidad y base de licitud, cuánto tiempo los conserva, dónde se alojan y cómo ejercer tus derechos como titular."
     }
   }
 }

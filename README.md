@@ -50,7 +50,7 @@ GitHub Pages sirve estáticos y no ejecuta build, así que **todo el output se c
 
 ## Pantallas
 
-`inicio` · `plataforma` · `modulos` · `normativa` · `implementacion` · `demo` · `verificacion`
+`inicio` · `plataforma` · `modulos` · `normativa` · `implementacion` · `demo` · `verificacion` · `privacidad`
 
 `recursos` se retiró el 24-12-2026: listaba guías que no existían. Cuando haya material real,
 se vuelve a agregar la ruta en `NAV` (`app.jsx`) y en `seo.json`. Mientras tanto `/recursos/`

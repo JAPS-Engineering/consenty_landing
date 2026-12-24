@@ -49,9 +49,10 @@ await writeFile('seo.js',
  * 3. Structured data
  * ---------------------------------------------------------------- */
 
-/* Only facts the codebase actually establishes: legal name, city, country, logo, URL.
-   No email or social profiles until real ones exist — invented identifiers in
-   structured data are worse than absent ones. */
+/* Only published facts: Consenty is a product of JAPS Engineering SpA, whose legal
+   name and address are the ones in the privacy policy (/privacidad/). No social
+   profiles until real ones exist — invented identifiers in structured data are
+   worse than absent ones. */
 const organization = {
   '@type': 'Organization',
   '@id': abs('/#organization'),
@@ -61,7 +62,9 @@ const organization = {
   logo: { '@type': 'ImageObject', url: abs(site.logo), width: 512, height: 512 },
   address: {
     '@type': 'PostalAddress',
-    addressLocality: 'Santiago',
+    streetAddress: 'Avenida Vicuña Mackenna 4860',
+    addressLocality: 'Macul',
+    addressRegion: 'Región Metropolitana',
     addressCountry: 'CL'
   }
 };

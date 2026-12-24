@@ -2811,7 +2811,7 @@ const TRATAMIENTOS_RESPONSABLE = [
     who: 'Personas que envían el formulario «Agendar demo comercial» de este sitio o piden una cuenta para su empresa.',
     rows: [
       ['Datos', 'Nombre, empresa, correo y, si los escribes, tu cargo y los canales donde tu empresa captura datos. La solicitud de acceso agrega el RUT de la empresa, su rubro y su tamaño. La solicitud de demo no guarda tu dirección IP ni tu navegador; para frenar envíos masivos se usa por una hora una huella de la IP que no permite reconstruirla.'],
-      ['Finalidad', 'Contactarte para coordinar la reunión o evaluar el alta de tu empresa. Al recibir una solicitud de demo, el equipo de Consenty recibe un aviso interno por correo con esos datos. No los usamos para enviarte publicidad.'],
+      ['Finalidad', 'Contactarte para coordinar la reunión o evaluar el alta de tu empresa. Al recibir una solicitud de demo, el equipo de Consenty puede recibir un aviso interno por correo, que no incluye tus datos: se leen en la consola interna de Consenty. No los usamos para enviarte publicidad.'],
       ['Base de licitud', 'Medidas precontractuales que tú mismo pides (artículo 13, letra c).'],
       ['Conservación', 'Las solicitudes de demo se eliminan automáticamente 12 meses después de recibidas. Las solicitudes de acceso se conservan mientras tu empresa sea cliente; si no llega a serlo, se eliminan cuando lo pidas.'],
       ['Fuente', 'Tú, al completar el formulario.']

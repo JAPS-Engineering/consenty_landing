@@ -81,7 +81,7 @@ const NAV = [
   ['implementacion', 'Implementación']
 ];
 
-const ROUTES = NAV.map(([r]) => r).concat('demo', 'verificacion');
+const ROUTES = NAV.map(([r]) => r).concat('demo', 'verificacion', 'privacidad');
 
 /* Titles, descriptions and paths live in seo.json — build.mjs emits them as seo.js,
    which index.html loads before this file. One table feeds both the served HTML
@@ -155,7 +155,8 @@ const FOOTER_COLUMNS = [
   ]],
   ['Empresa', [
     ['Demo interactiva', 'demo'],
-    ['Agendar una reunión', 'demo', BOOKING]
+    ['Agendar una reunión', 'demo', BOOKING],
+    ['Política de privacidad', 'privacidad']
   ]]
 ];
 
@@ -486,19 +487,21 @@ function SiteHeader({ route, navigate, mobile, daysLeft }) {
   );
 }
 
-/* The privacy policy that covers Consenty is JAPS Engineering's, published on
-   japs.ing; this site has no text of its own. It opens in a new tab so a
-   half-filled booking form is not lost, and says so to a screen reader. */
-const PRIVACY_URL = 'https://japs.ing/privacidad/';
-
+/* Consenty's own privacy policy lives at /privacidad/ (PrivacidadScreen). From the
+   booking form it opens in a new tab so a half-filled form is not lost, and says
+   so to a screen reader. */
 function PrivacyLink({ style, children }) {
   return (
-    <a href={PRIVACY_URL} target="_blank" rel="noopener" style={style}>
+    <a href={hrefFor('privacidad')} target="_blank" rel="noopener" style={style}>
       {children}
       <span className="cns-visually-hidden"> (se abre en una pestaña nueva)</span>
     </a>
   );
 }
+
+/* The company behind Consenty. Consenty is a product and trademark of JAPS
+   Engineering SpA, not a company of its own (seo.json, site.legalName). */
+const LEGAL_NAME = SITE.legalName || 'JAPS Engineering SpA';
 
 function SiteFooter({ navigate }) {
   return (
@@ -543,8 +546,8 @@ function SiteFooter({ navigate }) {
           ...SHELL, padding: `24px ${GUTTER}`, display: 'flex', flexWrap: 'wrap',
           justifyContent: 'space-between', gap: '12px 24px', color: 'var(--text-muted)', fontSize: 12
         }}>
-          <span>© 2026 Consenty SpA · Santiago de Chile</span>
-          <PrivacyLink style={{ color: 'inherit' }}>Política de privacidad</PrivacyLink>
+          <span>© 2026 {LEGAL_NAME} · Consenty es un producto de JAPS Engineering · Santiago de Chile</span>
+          <a {...navLinkProps('privacidad', navigate)} style={{ color: 'inherit' }}>Política de privacidad</a>
         </div>
       </div>
     </footer>
@@ -2327,7 +2330,7 @@ function BookingForm({ onSent }) {
         <span style={{ flex: '1 1 200px', fontSize: 13, color: 'var(--text-secondary)', textWrap: 'pretty' }}>
           Al enviar aceptas que el equipo de Consenty use estos datos para contactarte y coordinar
           la reunión.{' '}
-          <PrivacyLink style={{ color: 'var(--color-ink)' }}>Política de privacidad de JAPS Engineering</PrivacyLink>
+          <PrivacyLink style={{ color: 'var(--color-ink)' }}>Política de privacidad de Consenty</PrivacyLink>
         </span>
       </div>
     </form>
@@ -2778,6 +2781,386 @@ function VerificacionScreen() {
 }
 
 /* ------------------------------------------------------------------ *
+ * Screen: Política de privacidad
+ *
+ * Every statement here is either what the law asks a policy to say (Ley
+ * 19.628 as amended by Ley 21.719, art. 14 ter) or something the app does,
+ * checked against consenty_app. Changing the product means changing this
+ * text, its version and its date in the same commit.
+ * ------------------------------------------------------------------ */
+
+const PRIVACY = {
+  version: '1.0',
+  updated: '24 de diciembre de 2026',
+  company: LEGAL_NAME,
+  rut: '78.205.427-9',
+  address: 'Avenida Vicuña Mackenna 4860, Macul, Región Metropolitana, Chile',
+  email: 'contacto@japs.ing',
+  inForce: '15 de octubre de 2027'
+};
+
+const LEY_21719 = 'https://www.bcn.cl/leychile/navegar?idNorma=1209272';
+const LEY_21855 = 'https://www.bcn.cl/leychile/navegar?idNorma=1230520';
+const LEY_19628 = 'https://www.bcn.cl/leychile/navegar?idNorma=141599';
+
+/* One treatment as the law asks for it: what, why, on what basis, for how
+   long, and who else receives it. Rows stack on a phone; no table to scroll. */
+const TRATAMIENTOS_RESPONSABLE = [
+  {
+    id: 'demo', title: 'Solicitudes de demo y de acceso',
+    who: 'Personas que envían el formulario «Agendar demo comercial» de este sitio o piden una cuenta para su empresa.',
+    rows: [
+      ['Datos', 'Nombre, empresa, correo y, si los escribes, tu cargo y los canales donde tu empresa captura datos. La solicitud de acceso agrega el RUT de la empresa, su rubro y su tamaño. La solicitud de demo no guarda tu dirección IP ni tu navegador; para frenar envíos masivos se usa por una hora una huella de la IP que no permite reconstruirla.'],
+      ['Finalidad', 'Contactarte para coordinar la reunión o evaluar el alta de tu empresa. Al recibir una solicitud de demo, el equipo de Consenty recibe un aviso interno por correo con esos datos. No los usamos para enviarte publicidad.'],
+      ['Base de licitud', 'Medidas precontractuales que tú mismo pides (artículo 13, letra c).'],
+      ['Conservación', 'Las solicitudes de demo se eliminan automáticamente 12 meses después de recibidas. Las solicitudes de acceso se conservan mientras tu empresa sea cliente; si no llega a serlo, se eliminan cuando lo pidas.'],
+      ['Fuente', 'Tú, al completar el formulario.']
+    ]
+  },
+  {
+    id: 'consola', title: 'Usuarios de la consola',
+    who: 'Personas de las empresas clientes que entran a la consola de Consenty.',
+    rows: [
+      ['Datos', 'Nombre de usuario, correo, contraseña (solo su hash), segundo factor de autenticación y sus códigos de recuperación, dispositivos de confianza (navegador y fecha de uso), fecha del último ingreso y el registro de auditoría de lo que haces en la consola, con dirección IP y navegador.'],
+      ['Finalidad', 'Darte acceso, proteger la cuenta y dejar constancia de quién hizo cada cambio sobre los consentimientos y las solicitudes de la empresa.'],
+      ['Base de licitud', 'Interés legítimo (artículo 13, letra d): prestar el servicio que tu empresa contrató, mantener segura la plataforma y poder demostrar la integridad del registro.'],
+      ['Conservación', 'Tu cuenta, mientras tu empresa la mantenga en su organización. La sesión dura 8 horas; un dispositivo de confianza, 30 días; una invitación, 7 días; un enlace para restablecer la contraseña, 30 minutos. El registro de auditoría es inalterable y se conserva mientras la empresa sea cliente.'],
+      ['Fuente', 'Tú y el administrador de tu empresa que creó o invitó tu cuenta.']
+    ]
+  },
+  {
+    id: 'cuenta-portal', title: 'Tu cuenta del portal de titulares',
+    who: 'Personas que crean una cuenta en el portal de titulares de Consenty.',
+    rows: [
+      ['Datos', 'Tu RUT y tu correo. La cuenta no tiene contraseña: entras con un código que enviamos a tu correo.'],
+      ['Finalidad', 'Crear y verificar tu cuenta, que es una sola para todas las empresas que usan Consenty.'],
+      ['Base de licitud', 'Ejecución del servicio que pides al crear la cuenta (artículo 13, letra c).'],
+      ['Conservación', 'Mientras la cuenta exista. Si pides eliminarla, el RUT y el correo se borran de forma irreversible, como se explica más abajo.'],
+      ['Fuente', 'Tú, al registrarte o al confirmar un formulario de una empresa cliente.']
+    ]
+  },
+  {
+    id: 'sitio', title: 'Navegación por este sitio',
+    who: 'Cualquier visitante de consenty.japs.ing.',
+    rows: [
+      ['Datos', 'Este sitio no usa cookies de seguimiento ni herramientas de analítica. Solo guarda en tu navegador, hasta que cierras la pestaña, si ocultaste el aviso superior. Como todo sitio web, al cargarse tu navegador entrega su dirección IP a los servidores que lo sirven.'],
+      ['Finalidad', 'Mostrarte el sitio.'],
+      ['Base de licitud', 'Interés legítimo (artículo 13, letra d): publicar y mantener el sitio.'],
+      ['Conservación', 'Consenty no guarda registros de tu visita.'],
+      ['Destinatarios', 'GitHub Pages aloja el sitio; las tipografías se cargan desde Google Fonts y los íconos desde unpkg. La página de verificación de formularios consulta a Cloudflare solo si pulsas «Probar conexión». La demo interactiva corre en tu navegador con datos ficticios y no envía nada.']
+    ]
+  }
+];
+
+const TRATAMIENTO_ENCARGADO = [
+  ['Datos', 'RUT y correo; los códigos de verificación, junto con la dirección IP y el navegador desde los que se pidieron; cada consentimiento que otorgas o revocas, con su finalidad, la versión del texto y la fecha; tus solicitudes de derechos, su detalle, las respuestas y los documentos PDF que se emiten; y el libro de evidencia, que registra cada hecho sin tu RUT ni tu correo. Desde el widget se guarda además el sitio web de origen y, si el formulario de la empresa los envía, tu nombre y apellido.'],
+  ['Finalidad', 'La que define cada empresa en el texto que aceptas. Consenty solo registra tu decisión, verifica que eres tú, tramita tus solicitudes y conserva la evidencia, siguiendo las instrucciones de la empresa.'],
+  ['Base de licitud', 'La define e informa la empresa responsable para cada finalidad; normalmente es tu consentimiento (artículo 12).'],
+  ['Conservación', 'Un código de verificación vence a los 10 minutos y una sesión del portal, a los 30. Los PDF de solicitudes de derechos tienen una retención de 730 días durante la cual nadie puede alterarlos. El resto se conserva mientras la empresa sea cliente y tu cuenta exista. Si tu cuenta se anonimiza, se borran tu RUT, tu correo, los códigos pendientes y el texto de tus solicitudes; el libro de evidencia y el registro de auditoría se conservan sin nada que te identifique, y tus PDF se eliminan al vencer los 730 días.'],
+  ['Destinatarios', 'La empresa responsable, que ve tus decisiones y solicitudes y puede recibirlas en sus propios sistemas, y los proveedores de Consenty indicados más abajo.']
+];
+
+const PROVEEDORES = [
+  ['Amazon Web Services (AWS)', 'Aloja la aplicación, la base de datos, los documentos y los registros técnicos, y envía los correos (códigos, invitaciones y avisos) a través de Amazon SES.', 'Estados Unidos (región us-east-1)'],
+  ['Cloudflare (Turnstile)', 'Comprueba que quien pide un código de verificación en el portal o en un formulario es una persona y no un programa. Recibe datos técnicos de tu navegador, no tu RUT ni tu correo.', 'Red global de Cloudflare'],
+  ['GitHub Pages, Google Fonts y unpkg', 'Sirven este sitio web, sus tipografías y sus íconos. No reciben datos de la aplicación.', 'Redes globales de cada proveedor']
+];
+
+const SEGURIDAD = [
+  'Todo el tráfico va cifrado por HTTPS; la aplicación redirige cualquier conexión sin cifrar.',
+  'La base de datos y el almacén de documentos están cifrados en reposo, y el almacén de documentos no es público.',
+  'El RUT y el correo de los titulares se guardan cifrados dentro de la base de datos. Para buscarlos se usa una huella calculada con una clave secreta (HMAC-SHA-256), no el dato original.',
+  'Las contraseñas de la consola se guardan solo como hash Argon2id. Hay segundo factor de autenticación, obligatorio para administradores.',
+  'Los códigos de verificación se guardan solo como hash, vencen a los 10 minutos y admiten un máximo de 5 intentos.',
+  'Los datos de cada empresa cliente viven en un esquema separado de la base de datos.',
+  'Los documentos PDF se guardan con bloqueo de objetos de 730 días y control de versiones: la aplicación no puede borrarlos ni reemplazarlos.',
+  'El libro de evidencia está encadenado por hash y firmado; cada 15 minutos se guarda una marca firmada fuera de la base de datos, de modo que una alteración se pueda detectar.',
+  'La base de datos tiene respaldos automáticos que se conservan 7 días, y los registros técnicos, un mes.'
+];
+
+const DERECHOS = [
+  ['Acceso', 'Saber si tratamos tus datos, cuáles, para qué, a quién se comunican y por cuánto tiempo.'],
+  ['Rectificación', 'Corregir datos inexactos, desactualizados o incompletos.'],
+  ['Supresión', 'Pedir que se eliminen, por ejemplo cuando ya no son necesarios o revocaste tu consentimiento.'],
+  ['Oposición', 'Oponerte a un tratamiento basado en interés legítimo.'],
+  ['Portabilidad', 'Recibir una copia en un formato estructurado y de uso común.'],
+  ['Bloqueo', 'Pedir la suspensión temporal del tratamiento mientras se resuelve tu solicitud.']
+];
+
+const PRIVACY_INDEX = [
+  ['responsable', 'Quién es el responsable'],
+  ['roles', 'Los dos roles de Consenty'],
+  ['como-responsable', 'Datos que tratamos como responsable'],
+  ['como-encargado', 'Datos que tratamos por encargo'],
+  ['proveedores', 'Proveedores y destinatarios'],
+  ['transferencia', 'Transferencia internacional'],
+  ['seguridad', 'Medidas de seguridad'],
+  ['derechos', 'Tus derechos y cómo ejercerlos'],
+  ['reclamos', 'Dónde reclamar'],
+  ['cambios', 'Cambios a esta política'],
+  ['contacto', 'Contacto']
+];
+
+const PRIVACY_TEXT = { fontSize: 16, lineHeight: 1.65, color: 'var(--text-secondary)', textWrap: 'pretty' };
+const PRIVACY_LINK = { color: 'var(--color-ink)', overflowWrap: 'anywhere' };
+
+function PrivacySection({ id, number, title, children }) {
+  return (
+    <section id={id} aria-labelledby={id + '-titulo'} style={{
+      padding: 'clamp(32px,4vw,48px) 0', borderTop: '1px solid var(--border-default)'
+    }}>
+      <MonoLabel tone="indigo">{number}</MonoLabel>
+      <h2 id={id + '-titulo'} className="cns-section-heading" style={{
+        margin: '12px 0 0', fontSize: 'clamp(24px,3vw,34px)', letterSpacing: '-0.02em', textWrap: 'balance'
+      }}>{title}</h2>
+      <div style={{ display: 'grid', gap: 16, marginTop: 20 }}>{children}</div>
+    </section>
+  );
+}
+
+function PrivacyP({ children }) {
+  return <p style={{ ...PRIVACY_TEXT, margin: 0 }}>{children}</p>;
+}
+
+/** Label/value rows of one treatment: two columns when there is room, stacked otherwise. */
+function PrivacyRows({ rows }) {
+  return (
+    <dl style={{ margin: 0, display: 'grid', gap: 0 }}>
+      {rows.map(([label, value]) => (
+        <div key={label} style={{
+          display: 'flex', flexWrap: 'wrap', gap: '4px 24px', padding: '14px 0',
+          borderTop: '1px solid var(--border-default)'
+        }}>
+          <dt style={{ flex: '0 0 150px', fontSize: 14, fontWeight: 500, color: 'var(--color-ink)', lineHeight: 1.65 }}>{label}</dt>
+          <dd style={{ ...PRIVACY_TEXT, flex: '1 1 300px', minWidth: 0, margin: 0, fontSize: 15 }}>{value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+function PrivacyCard({ id, title, who, rows }) {
+  return (
+    <div id={id} style={{
+      background: 'var(--surface-card)', border: '1px solid var(--border-utility)',
+      borderRadius: 'var(--radius-lg)', padding: 'clamp(20px,3vw,32px)'
+    }}>
+      <h3 className="cns-card-heading" style={{ margin: 0, fontSize: 'clamp(19px,2vw,22px)', textWrap: 'balance' }}>{title}</h3>
+      <p style={{ ...PRIVACY_TEXT, margin: '8px 0 16px', fontSize: 15 }}>{who}</p>
+      <PrivacyRows rows={rows} />
+    </div>
+  );
+}
+
+function PrivacyList({ items }) {
+  return (
+    <ul style={{ ...PRIVACY_TEXT, margin: 0, paddingLeft: 20, display: 'grid', gap: 10 }}>
+      {items.map((item) => <li key={item}>{item}</li>)}
+    </ul>
+  );
+}
+
+function PrivacidadScreen({ navigate, mobile }) {
+  const P = PRIVACY;
+  const mail = <a href={'mailto:' + P.email} style={PRIVACY_LINK}>{P.email}</a>;
+  const ext = (href, label) => (
+    <a href={href} target="_blank" rel="noopener" style={PRIVACY_LINK}>
+      {label}<span className="cns-visually-hidden"> (se abre en una pestaña nueva)</span>
+    </a>
+  );
+
+  return (
+    <main id="contenido">
+      <Shell pad={`clamp(48px,7vw,100px) ${GUTTER} clamp(64px,9vw,120px)`}>
+        <MonoLabel tone="indigo">Legal</MonoLabel>
+        <h1 className="cns-product-display" style={{
+          margin: '20px 0 0', maxWidth: '16ch', fontSize: 'clamp(34px,6.4vw,72px)',
+          letterSpacing: '-0.03em', textWrap: 'balance'
+        }}>
+          Política de privacidad
+        </h1>
+        <p className="cns-body-large" style={{
+          margin: '24px 0 0', maxWidth: '62ch', color: 'var(--text-secondary)',
+          fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
+        }}>
+          Qué datos personales trata Consenty, para qué, por cuánto tiempo y cómo puedes ejercer
+          tus derechos. Describe lo que el producto hace hoy.
+        </p>
+        <p data-privacidad-meta style={{ margin: '24px 0 0', fontSize: 14, color: 'var(--text-secondary)' }}>
+          Versión {P.version} · Última actualización: {P.updated}
+        </p>
+
+        <div style={{
+          display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start',
+          gap: 'clamp(32px,5vw,80px)', marginTop: 'clamp(40px,6vw,72px)'
+        }}>
+          <nav aria-label="Índice de la política" style={{
+            flex: mobile ? '1 1 100%' : '0 0 280px', minWidth: 0, boxSizing: 'border-box',
+            background: 'var(--surface-card-stone)', borderRadius: 'var(--radius-lg)',
+            padding: 'clamp(20px,3vw,28px)'
+          }}>
+            <MonoLabel>Índice</MonoLabel>
+            <ol style={{ listStyle: 'none', margin: '12px 0 0', padding: 0, display: 'grid' }}>
+              {PRIVACY_INDEX.map(([id, label], i) => (
+                <li key={id}>
+                  <a data-plain href={'#' + id} style={{
+                    display: 'flex', gap: 12, alignItems: 'baseline', padding: '9px 0',
+                    fontSize: 15, lineHeight: 1.4, color: 'var(--color-ink)'
+                  }}>
+                    <span style={{ flex: '0 0 22px', fontFamily: 'var(--font-mono)', fontSize: 12, color: 'var(--text-secondary)' }}>
+                      {String(i + 1).padStart(2, '0')}
+                    </span>
+                    <span>{label}</span>
+                  </a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+
+          <div style={{ flex: '1 1 480px', minWidth: 0, maxWidth: 820 }}>
+            <PrivacySection id="responsable" number="01" title="Quién es el responsable">
+              <PrivacyP>
+                Consenty es un producto de {P.company}, RUT {P.rut}, con domicilio en {P.address}.
+                No existe una sociedad distinta llamada Consenty: quien responde por el tratamiento
+                de tus datos es {P.company}. En esta política, «Consenty» y «nosotros» se refieren a ella.
+              </PrivacyP>
+              <PrivacyP>
+                Para cualquier consulta sobre tus datos o para ejercer tus derechos, escribe a {mail}.
+              </PrivacyP>
+            </PrivacySection>
+
+            <PrivacySection id="roles" number="02" title="Los dos roles de Consenty">
+              <PrivacyP>
+                Consenty trata datos personales en dos calidades distintas, y tus derechos se
+                ejercen ante quien corresponda en cada una.
+              </PrivacyP>
+              <PrivacyP>
+                <strong style={{ color: 'var(--color-ink)', fontWeight: 500 }}>Como responsable.</strong>{' '}
+                Decidimos para qué y cómo se usan los datos de quienes nos piden una demo o una
+                cuenta, de los usuarios de la consola de las empresas clientes, de la cuenta con
+                que entras al portal de titulares y de quienes visitan este sitio.
+              </PrivacyP>
+              <PrivacyP>
+                <strong style={{ color: 'var(--color-ink)', fontWeight: 500 }}>Como encargado, por cuenta de nuestros clientes.</strong>{' '}
+                Cuando una empresa usa Consenty para pedir tu consentimiento en sus formularios
+                (el widget) o para atender tus solicitudes de derechos (el portal), la responsable
+                de esos datos es esa empresa: ella define las finalidades y las bases de licitud.
+                Consenty los trata solo por su encargo y según sus instrucciones, y no los usa para
+                fines propios ni los entrega a terceros sin su autorización.
+              </PrivacyP>
+            </PrivacySection>
+
+            <PrivacySection id="como-responsable" number="03" title="Datos que tratamos como responsable">
+              {TRATAMIENTOS_RESPONSABLE.map((t) => <PrivacyCard key={t.id} {...t} />)}
+              <PrivacyP>
+                Consenty no vende datos personales, no los cede para publicidad y no toma
+                decisiones automatizadas ni elabora perfiles con ellos.
+              </PrivacyP>
+            </PrivacySection>
+
+            <PrivacySection id="como-encargado" number="04" title="Datos que tratamos por encargo de nuestros clientes">
+              <PrivacyP>
+                Si llegaste a Consenty desde el formulario de una empresa o usas el portal para
+                revisar tus consentimientos, esto es lo que Consenty guarda por cuenta de esa empresa.
+              </PrivacyP>
+              <PrivacyCard
+                id="portal-widget" title="Portal de titulares y widget de consentimiento"
+                who="Personas que otorgan, revisan o revocan un consentimiento, o presentan una solicitud de derechos, ante una empresa que usa Consenty."
+                rows={TRATAMIENTO_ENCARGADO}
+              />
+            </PrivacySection>
+
+            <PrivacySection id="proveedores" number="05" title="Proveedores y destinatarios">
+              <PrivacyP>
+                Para operar, Consenty se apoya en estos proveedores. Ninguno puede usar tus datos
+                para fines propios.
+              </PrivacyP>
+              <PrivacyRows rows={PROVEEDORES.map(([name, what, where]) => [name, what + ' Ubicación: ' + where + '.'])} />
+            </PrivacySection>
+
+            <PrivacySection id="transferencia" number="06" title="Transferencia internacional">
+              <PrivacyP>
+                Los datos de la aplicación se alojan en Estados Unidos, en la región us-east-1 de
+                Amazon Web Services. Eso es una transferencia internacional de datos.
+              </PrivacyP>
+              <PrivacyP>
+                La Agencia de Protección de Datos Personales todavía no ha determinado qué países
+                ofrecen un nivel adecuado de protección, así que no afirmamos que Estados Unidos lo
+                tenga. La transferencia se apoya en las condiciones contractuales de tratamiento de
+                datos de AWS y en las medidas de cifrado que se describen a continuación (artículos 27 y 28).
+              </PrivacyP>
+            </PrivacySection>
+
+            <PrivacySection id="seguridad" number="07" title="Medidas de seguridad">
+              <PrivacyP>Estas son medidas que están implementadas y se pueden comprobar en el producto:</PrivacyP>
+              <PrivacyList items={SEGURIDAD} />
+            </PrivacySection>
+
+            <PrivacySection id="derechos" number="08" title="Tus derechos y cómo ejercerlos">
+              <PrivacyRows rows={DERECHOS} />
+              <PrivacyP>
+                Si el tratamiento se basa en tu consentimiento, puedes retirarlo en cualquier
+                momento y sin dar razones; eso no afecta lo que se hizo antes de retirarlo.
+              </PrivacyP>
+              <PrivacyP>
+                <strong style={{ color: 'var(--color-ink)', fontWeight: 500 }}>Si Consenty es el responsable</strong>{' '}
+                (demo, acceso, consola, cuenta del portal o este sitio), escribe a {mail} indicando
+                quién eres, a qué datos te refieres y qué pides.
+              </PrivacyP>
+              <PrivacyP>
+                <strong style={{ color: 'var(--color-ink)', fontWeight: 500 }}>Si eres titular ante una empresa que usa Consenty,</strong>{' '}
+                ejerce tus derechos en el propio portal de titulares, donde puedes revocar
+                consentimientos y presentar solicitudes, o directamente ante esa empresa, que es la
+                responsable y quien debe responderte. Si nos escribes a nosotros, se lo comunicaremos a ella.
+              </PrivacyP>
+              <PrivacyP>
+                El plazo de respuesta que fija la ley es de 30 días corridos desde que ingresa la
+                solicitud, prorrogable una sola vez por otros 30; una solicitud de bloqueo temporal
+                se responde en 2 días hábiles (artículo 11). Ejercer los derechos de rectificación,
+                supresión y oposición es gratuito, y el de acceso lo es al menos una vez por trimestre.
+              </PrivacyP>
+            </PrivacySection>
+
+            <PrivacySection id="reclamos" number="09" title="Dónde reclamar">
+              <PrivacyP>
+                La {ext(LEY_21719, 'Ley 21.719')} entra en vigencia el {P.inForce}, fecha fijada por
+                la {ext(LEY_21855, 'Ley 21.855')}. Desde ese día, si el responsable rechaza tu
+                solicitud o no responde dentro de plazo, podrás reclamar ante la Agencia de
+                Protección de Datos Personales dentro de los 30 días hábiles siguientes.
+              </PrivacyP>
+              <PrivacyP>
+                Hasta entonces rige la {ext(LEY_19628, 'Ley 19.628')} sobre protección de la vida
+                privada en su texto actual, con las acciones que ella establece.
+              </PrivacyP>
+            </PrivacySection>
+
+            <PrivacySection id="cambios" number="10" title="Cambios a esta política">
+              <PrivacyP>
+                Cuando el producto o la ley cambien, actualizaremos este texto, su número de
+                versión y su fecha, que aparecen al inicio de la página. La versión vigente es
+                siempre la publicada en esta dirección.
+              </PrivacyP>
+            </PrivacySection>
+
+            <PrivacySection id="contacto" number="11" title="Contacto">
+              <PrivacyP>
+                {P.company} · RUT {P.rut}<br />
+                {P.address}<br />
+                Correo: {mail}
+              </PrivacyP>
+              <PrivacyP>
+                ¿Quieres ver el producto?{' '}
+                <a {...navLinkProps('demo', navigate)} style={PRIVACY_LINK}>Prueba la demo interactiva</a>.
+              </PrivacyP>
+            </PrivacySection>
+          </div>
+        </div>
+      </Shell>
+    </main>
+  );
+}
+
+/* ------------------------------------------------------------------ *
  * App
  * ------------------------------------------------------------------ */
 
@@ -2797,7 +3180,8 @@ function App() {
     normativa: <NormativaScreen daysLeft={daysLeft} navigate={navigate} mobile={mobile} />,
     implementacion: <ImplementacionScreen navigate={navigate} mobile={mobile} />,
     demo: <DemoScreen place={place} mobile={mobile} />,
-    verificacion: <VerificacionScreen />
+    verificacion: <VerificacionScreen />,
+    privacidad: <PrivacidadScreen navigate={navigate} mobile={mobile} />
   };
 
   return (

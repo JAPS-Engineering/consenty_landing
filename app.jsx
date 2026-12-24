@@ -60,7 +60,15 @@ function CheckRow({ children, last = false }) {
  * Content
  * ------------------------------------------------------------------ */
 
+/* Entry into force of Ley 21.719: artículo primero transitorio, as published by
+   Ley Chile (bcn.cl/leychile, idNorma 1209272). */
 const DEADLINE = new Date('2027-10-15T00:00:00');
+
+/** Days left until DEADLINE, counting today. The one figure every countdown on
+ *  the site shows, so the bar, the hero and the checklist can never disagree. */
+function daysUntilDeadline(now) {
+  return Math.max(0, Math.ceil((DEADLINE - (now || new Date())) / 86400000));
+}
 
 /** /demo/ opens on the interactive product demo; the booking form is its last section. */
 const BOOKING = { hash: 'agendar' };
@@ -310,32 +318,11 @@ const API_ORIGIN = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname)
  * ------------------------------------------------------------------ */
 
 const BAR_KEY = 'consenty:deadline-bar-dismissed';
-const pad2 = (n) => String(n).padStart(2, '0');
-
-/** Ticks every second until DEADLINE; never goes negative. */
-function useCountdown(target) {
-  const [remaining, setRemaining] = useState(() => Math.max(0, target - new Date()));
-
-  useEffect(() => {
-    const id = setInterval(() => setRemaining(Math.max(0, target - new Date())), 1000);
-    return () => clearInterval(id);
-  }, [target]);
-
-  const totalSeconds = Math.floor(remaining / 1000);
-  return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor((totalSeconds % 86400) / 3600),
-    minutes: Math.floor((totalSeconds % 3600) / 60),
-    seconds: totalSeconds % 60
-  };
-}
-
 /** The one urgency device in the system. Dismissed for the rest of the session. */
-function DeadlineBar({ onNavigate }) {
+function DeadlineBar({ onNavigate, daysLeft }) {
   const [visible, setVisible] = useState(() => {
     try { return window.sessionStorage.getItem(BAR_KEY) !== '1'; } catch (e) { return true; }
   });
-  const { days, hours, minutes, seconds } = useCountdown(DEADLINE);
 
   const dismiss = () => {
     setVisible(false);
@@ -355,17 +342,13 @@ function DeadlineBar({ onNavigate }) {
           La Ley 21.719 de protección de datos personales entra en vigencia el 15 de octubre de 2027.
         </span>
         <span
-          role="timer"
-          aria-label={`Quedan ${days} días, ${hours} horas, ${minutes} minutos y ${seconds} segundos`}
           style={{
-            display: 'inline-flex', alignItems: 'baseline', gap: '.5em', whiteSpace: 'nowrap',
-            background: 'var(--color-coral)', color: '#fff', padding: '3px 10px',
+            whiteSpace: 'nowrap', background: 'var(--color-coral)', color: '#fff', padding: '3px 10px',
             borderRadius: 'var(--radius-pill)', fontFamily: 'var(--font-mono)',
             fontSize: 12.5, fontWeight: 600, letterSpacing: '.01em', fontVariantNumeric: 'tabular-nums'
           }}
         >
-          <span>{days}d</span>
-          <span>{pad2(hours)}:{pad2(minutes)}:{pad2(seconds)}</span>
+          Quedan {daysLeft} días
         </span>
         <a
           {...navLinkProps('normativa', onNavigate)}
@@ -386,7 +369,7 @@ function DeadlineBar({ onNavigate }) {
   );
 }
 
-function SiteHeader({ route, navigate, mobile }) {
+function SiteHeader({ route, navigate, mobile, daysLeft }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   // A viewport that grows past the breakpoint must not leave the panel orphaned.
@@ -397,7 +380,7 @@ function SiteHeader({ route, navigate, mobile }) {
 
   return (
     <div style={{ position: 'sticky', top: 0, zIndex: 20, background: 'var(--surface-page)' }}>
-      <DeadlineBar onNavigate={navigate} />
+      <DeadlineBar onNavigate={navigate} daysLeft={daysLeft} />
 
       <div style={{ borderBottom: '1px solid var(--border-utility)' }}>
         <div style={{
@@ -1532,7 +1515,7 @@ const RISK = {
   medio: {
     label: 'Por vencer',
     color: 'var(--color-warning)',
-    copy: 'Hay prácticas que la ley ya no permite o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
+    copy: 'Hay prácticas que la ley no permitirá o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
     exposure: 'Hasta 20.000 UTM (~$1.400 millones CLP)'
   },
   alto: {
@@ -2696,10 +2679,7 @@ function App() {
   const mobile = width < 1080;
   const onLinkClick = useMemo(() => routeLinkHandler(navigate), [navigate]);
 
-  const daysLeft = useMemo(
-    () => Math.max(0, Math.ceil((DEADLINE - new Date()) / 86400000)),
-    []
-  );
+  const daysLeft = useMemo(() => daysUntilDeadline(), []);
 
   const screens = {
     inicio: <HomeScreen navigate={navigate} daysLeft={daysLeft} mobile={mobile} />,
@@ -2716,7 +2696,7 @@ function App() {
       onClick={onLinkClick}
       style={{ background: 'var(--surface-page)', maxWidth: '100vw', overflowX: 'hidden' }}
     >
-      <SiteHeader route={route} navigate={navigate} mobile={mobile} />
+      <SiteHeader route={route} navigate={navigate} mobile={mobile} daysLeft={daysLeft} />
       {screens[route]}
       <SiteFooter navigate={navigate} />
     </div>

@@ -78,6 +78,9 @@ function CheckRow({
   }, "\u2713"), React.createElement("span", null, children));
 }
 const DEADLINE = new Date('2027-10-15T00:00:00');
+function daysUntilDeadline(now) {
+  return Math.max(0, Math.ceil((DEADLINE - (now || new Date())) / 86400000));
+}
 const BOOKING = {
   hash: 'agendar'
 };
@@ -262,23 +265,9 @@ const preventDefault = e => e.preventDefault();
 const LOGIN_URL = 'https://app.consenty.japs.ing/login';
 const API_ORIGIN = /^(localhost|127\.0\.0\.1)$/.test(window.location.hostname) ? '' : 'https://app.consenty.japs.ing';
 const BAR_KEY = 'consenty:deadline-bar-dismissed';
-const pad2 = n => String(n).padStart(2, '0');
-function useCountdown(target) {
-  const [remaining, setRemaining] = useState(() => Math.max(0, target - new Date()));
-  useEffect(() => {
-    const id = setInterval(() => setRemaining(Math.max(0, target - new Date())), 1000);
-    return () => clearInterval(id);
-  }, [target]);
-  const totalSeconds = Math.floor(remaining / 1000);
-  return {
-    days: Math.floor(totalSeconds / 86400),
-    hours: Math.floor(totalSeconds % 86400 / 3600),
-    minutes: Math.floor(totalSeconds % 3600 / 60),
-    seconds: totalSeconds % 60
-  };
-}
 function DeadlineBar({
-  onNavigate
+  onNavigate,
+  daysLeft
 }) {
   const [visible, setVisible] = useState(() => {
     try {
@@ -287,12 +276,6 @@ function DeadlineBar({
       return true;
     }
   });
-  const {
-    days,
-    hours,
-    minutes,
-    seconds
-  } = useCountdown(DEADLINE);
   const dismiss = () => {
     setVisible(false);
     try {
@@ -330,12 +313,7 @@ function DeadlineBar({
       textWrap: 'pretty'
     }
   }, "La Ley 21.719 de protecci\xF3n de datos personales entra en vigencia el 15 de octubre de 2027."), React.createElement("span", {
-    role: "timer",
-    "aria-label": `Quedan ${days} días, ${hours} horas, ${minutes} minutos y ${seconds} segundos`,
     style: {
-      display: 'inline-flex',
-      alignItems: 'baseline',
-      gap: '.5em',
       whiteSpace: 'nowrap',
       background: 'var(--color-coral)',
       color: '#fff',
@@ -347,7 +325,7 @@ function DeadlineBar({
       letterSpacing: '.01em',
       fontVariantNumeric: 'tabular-nums'
     }
-  }, React.createElement("span", null, days, "d"), React.createElement("span", null, pad2(hours), ":", pad2(minutes), ":", pad2(seconds))), React.createElement("a", _extends({}, navLinkProps('normativa', onNavigate), {
+  }, "Quedan ", daysLeft, " d\xEDas"), React.createElement("a", _extends({}, navLinkProps('normativa', onNavigate), {
     style: {
       fontSize: 13.5,
       color: 'var(--color-ink)',
@@ -373,7 +351,8 @@ function DeadlineBar({
 function SiteHeader({
   route,
   navigate,
-  mobile
+  mobile,
+  daysLeft
 }) {
   const [menuOpen, setMenuOpen] = useState(false);
   useEffect(() => {
@@ -391,7 +370,8 @@ function SiteHeader({
       background: 'var(--surface-page)'
     }
   }, React.createElement(DeadlineBar, {
-    onNavigate: navigate
+    onNavigate: navigate,
+    daysLeft: daysLeft
   }), React.createElement("div", {
     style: {
       borderBottom: '1px solid var(--border-utility)'
@@ -1893,7 +1873,7 @@ const RISK = {
   medio: {
     label: 'Por vencer',
     color: 'var(--color-warning)',
-    copy: 'Hay prácticas que la ley ya no permite o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
+    copy: 'Hay prácticas que la ley no permitirá o evidencia que no podrías acreditar. Son ajustes acotados si empiezas ahora.',
     exposure: 'Hasta 20.000 UTM (~$1.400 millones CLP)'
   },
   alto: {
@@ -3429,7 +3409,7 @@ function App() {
   const width = useViewportWidth();
   const mobile = width < 1080;
   const onLinkClick = useMemo(() => routeLinkHandler(navigate), [navigate]);
-  const daysLeft = useMemo(() => Math.max(0, Math.ceil((DEADLINE - new Date()) / 86400000)), []);
+  const daysLeft = useMemo(() => daysUntilDeadline(), []);
   const screens = {
     inicio: React.createElement(HomeScreen, {
       navigate: navigate,
@@ -3469,7 +3449,8 @@ function App() {
   }, React.createElement(SiteHeader, {
     route: route,
     navigate: navigate,
-    mobile: mobile
+    mobile: mobile,
+    daysLeft: daysLeft
   }), screens[route], React.createElement(SiteFooter, {
     navigate: navigate
   }));

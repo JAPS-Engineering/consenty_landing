@@ -2300,6 +2300,16 @@ function BookingForm({ onSent }) {
 
 function DemoScreen({ place, mobile }) {
   const [sent, setSent] = useState(false);
+  const receiptRef = useRef(null);
+
+  // The receipt is much shorter than the form it replaces: without this the
+  // viewport is left on the footer and the keyboard focus on nothing.
+  useEffect(() => {
+    const receipt = sent && receiptRef.current;
+    if (!receipt) return;
+    receipt.focus({ preventScroll: true });
+    receipt.scrollIntoView({ block: 'center' });
+  }, [sent]);
 
   return (
     <main id="contenido">
@@ -2365,7 +2375,7 @@ function DemoScreen({ place, mobile }) {
 
             <div style={{ flex: '1 1 360px', minWidth: 0 }}>
               {sent ? (
-                <div role="status" style={{
+                <div ref={receiptRef} tabIndex={-1} role="status" style={{
                   background: 'var(--surface-on-dark-panel)', border: '1px solid var(--border-on-dark)',
                   borderRadius: 'var(--radius-md)', padding: 'clamp(24px,3vw,40px)'
                 }}>

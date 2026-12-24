@@ -2858,6 +2858,17 @@ function DemoScreen({
   mobile
 }) {
   const [sent, setSent] = useState(false);
+  const receiptRef = useRef(null);
+  useEffect(() => {
+    const receipt = sent && receiptRef.current;
+    if (!receipt) return;
+    receipt.focus({
+      preventScroll: true
+    });
+    receipt.scrollIntoView({
+      block: 'center'
+    });
+  }, [sent]);
   return React.createElement("main", {
     id: "contenido"
   }, React.createElement(Shell, {
@@ -2955,6 +2966,8 @@ function DemoScreen({
       minWidth: 0
     }
   }, sent ? React.createElement("div", {
+    ref: receiptRef,
+    tabIndex: -1,
     role: "status",
     style: {
       background: 'var(--surface-on-dark-panel)',

@@ -446,11 +446,10 @@ function SiteHeader({
       fontSize: 14,
       color: 'var(--text-secondary)'
     }
-  }, "Ingresar"), React.createElement(Button, {
+  }, "Ingresar"), React.createElement(Button, _extends({
     variant: "primary",
-    size: "sm",
-    onClick: () => navigate('demo', BOOKING)
-  }, "Agendar demo"))), mobile && React.createElement("button", {
+    size: "sm"
+  }, navLinkProps('demo', navigate, BOOKING)), "Agendar demo"))), mobile && React.createElement("button", {
     ref: menuButton,
     onClick: () => setMenuOpen(v => !v),
     "aria-label": "Men\xFA",
@@ -514,10 +513,9 @@ function SiteHeader({
     style: {
       marginTop: 20
     }
-  }, React.createElement(Button, {
-    variant: "primary",
-    onClick: () => navigate('demo', BOOKING)
-  }, "Agendar demo")))));
+  }, React.createElement(Button, _extends({
+    variant: "primary"
+  }, navLinkProps('demo', navigate, BOOKING)), "Agendar demo")))));
 }
 function SiteFooter({
   navigate
@@ -1224,10 +1222,9 @@ function bandHeading(text) {
 }
 function useBandActions(navigate, current) {
   const [route, label] = current === 'implementacion' ? ['demo', 'Probar la demo'] : ['implementacion', 'Ver la implementación'];
-  return React.createElement(Fragment, null, React.createElement(Button, {
-    variant: "primary-inverse",
-    onClick: () => navigate('demo', BOOKING)
-  }, "Agendar demo"), React.createElement("a", _extends({
+  return React.createElement(Fragment, null, React.createElement(Button, _extends({
+    variant: "primary-inverse"
+  }, navLinkProps('demo', navigate, BOOKING)), "Agendar demo"), React.createElement("a", _extends({
     "data-plain": true
   }, navLinkProps(route, navigate), {
     style: {
@@ -1294,13 +1291,11 @@ function HomeScreen({
       gap: '20px 32px',
       marginTop: 40
     }
-  }, React.createElement(Button, {
-    variant: "primary",
-    onClick: () => navigate('demo')
-  }, "Probar la demo"), React.createElement(Button, {
-    variant: "secondary",
-    onClick: () => navigate('demo', BOOKING)
-  }, "Agendar una reuni\xF3n")), React.createElement("div", {
+  }, React.createElement(Button, _extends({
+    variant: "primary"
+  }, navLinkProps('demo', navigate)), "Probar la demo"), React.createElement(Button, _extends({
+    variant: "secondary"
+  }, navLinkProps('demo', navigate, BOOKING)), "Agendar una reuni\xF3n")), React.createElement("div", {
     style: {
       display: 'flex',
       flexWrap: 'wrap',
@@ -2183,10 +2178,9 @@ function NotFoundScreen({
       gap: '20px 32px',
       marginTop: 40
     }
-  }, React.createElement(Button, {
-    variant: "primary",
-    onClick: () => navigate('inicio')
-  }, "Ir al inicio"), React.createElement("a", _extends({}, navLinkProps('demo', navigate), {
+  }, React.createElement(Button, _extends({
+    variant: "primary"
+  }, navLinkProps('inicio', navigate)), "Ir al inicio"), React.createElement("a", _extends({}, navLinkProps('demo', navigate), {
     style: {
       fontSize: 16,
       color: 'var(--color-ink)'
@@ -2312,10 +2306,9 @@ function ImplementacionScreen({
     items: ENTREGABLES,
     name: "Entregables por etapa",
     mobile: mobile,
-    cta: () => React.createElement(Button, {
-      variant: "secondary",
-      onClick: () => navigate('demo')
-    }, "Probar la demo")
+    cta: () => React.createElement(Button, _extends({
+      variant: "secondary"
+    }, navLinkProps('demo', navigate)), "Probar la demo")
   })), React.createElement(DarkFeatureBand, {
     tone: "indigo",
     eyebrow: "Soporte",
@@ -2804,7 +2797,7 @@ function BookingForm({
       fontSize: 'var(--text-body-size)',
       color: 'var(--text-secondary)'
     }
-  }, "Te contactamos dentro de un d\xEDa h\xE1bil para coordinar la sesi\xF3n."), React.createElement("div", {
+  }, "Te escribiremos al correo que nos dejes para coordinar la sesi\xF3n."), React.createElement("div", {
     style: {
       display: 'grid',
       gap: 'var(--space-lg)',
@@ -3002,7 +2995,7 @@ function DemoScreen({
       margin: '12px 0 0',
       color: 'rgba(255,255,255,.72)'
     }
-  }, "Te contactamos dentro de un d\xEDa h\xE1bil para coordinar la sesi\xF3n de 30 minutos.")) : React.createElement(BookingForm, {
+  }, "Te escribiremos al correo que nos dejaste para coordinar la sesi\xF3n de 30 minutos.")) : React.createElement(BookingForm, {
     onSent: () => setSent(true)
   }))))));
 }

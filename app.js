@@ -148,16 +148,21 @@ function hrefFor(route, target) {
   if (!target) return base;
   return base + (target.search ? '?' + target.search : '') + (target.hash ? '#' + target.hash : '');
 }
+const NOT_FOUND = 'no-encontrada';
 function readRoute() {
-  const slug = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '');
+  const slug = (window.location.pathname || '/').replace(/(^|\/)index\.html$/, '').replace(/^\/+|\/+$/g, '');
   if (!slug) return 'inicio';
-  return ROUTES.indexOf(slug) !== -1 ? slug : 'inicio';
+  return ROUTES.indexOf(slug) !== -1 ? slug : NOT_FOUND;
 }
 (function redirectLegacyHash() {
   const raw = (window.location.hash || '').replace(/^#\/?/, '');
   if (raw && ROUTES.indexOf(raw) !== -1) window.location.replace(hrefFor(raw));
 })();
 function syncHead(route) {
+  if (route === NOT_FOUND) {
+    document.title = 'Página no encontrada — ' + (SITE.name || 'Consenty');
+    return;
+  }
   const page = SEO[route];
   if (!page) return;
   const origin = SITE.origin || window.location.origin;
@@ -2185,6 +2190,51 @@ function NormativaScreen({
     step: "derechos"
   }, "Presentar y responder una solicitud en la demo"))));
 }
+function NotFoundScreen({
+  navigate
+}) {
+  return React.createElement("main", {
+    id: "contenido"
+  }, React.createElement(Shell, {
+    pad: `clamp(56px,9vw,120px) ${GUTTER} clamp(64px,9vw,120px)`
+  }, React.createElement(MonoLabel, {
+    tone: "indigo"
+  }, "Error 404"), React.createElement("h1", {
+    className: "cns-product-display",
+    style: {
+      margin: '20px 0 0',
+      maxWidth: '16ch',
+      fontSize: 'clamp(34px,6.4vw,72px)',
+      letterSpacing: '-0.03em',
+      textWrap: 'balance'
+    }
+  }, "P\xE1gina no encontrada"), React.createElement("p", {
+    className: "cns-body-large",
+    style: {
+      margin: '24px 0 0',
+      maxWidth: '58ch',
+      color: 'var(--text-secondary)',
+      fontSize: 'clamp(16px,1.6vw,18px)',
+      textWrap: 'pretty'
+    }
+  }, "La direcci\xF3n que abriste no existe en este sitio. Revisa que est\xE9 bien escrita o vuelve al inicio."), React.createElement("div", {
+    style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: '20px 32px',
+      marginTop: 40
+    }
+  }, React.createElement(Button, {
+    variant: "primary",
+    onClick: () => navigate('inicio')
+  }, "Ir al inicio"), React.createElement("a", _extends({}, navLinkProps('demo', navigate), {
+    style: {
+      fontSize: 16,
+      color: 'var(--color-ink)'
+    }
+  }), "Probar la demo"))));
+}
 const ENTREGABLES = [{
   key: 'etapa-2',
   icon: 'list-checks',
@@ -3451,7 +3501,9 @@ function App() {
     navigate: navigate,
     mobile: mobile,
     daysLeft: daysLeft
-  }), screens[route], React.createElement(SiteFooter, {
+  }), screens[route] || React.createElement(NotFoundScreen, {
+    navigate: navigate
+  }), React.createElement(SiteFooter, {
     navigate: navigate
   }));
 }

@@ -171,10 +171,18 @@ function hrefFor(route, target) {
   return base + (target.search ? '?' + target.search : '') + (target.hash ? '#' + target.hash : '');
 }
 
+/** The screen for an address that is not one of ROUTES. Not a route itself:
+ *  nothing links to it and it has no entry in seo.json. */
+const NOT_FOUND = 'no-encontrada';
+
+/* `/demo/index.html` is the same file as `/demo/`; anything else that is not a
+   known screen is a wrong address and says so, instead of posing as the home page. */
 function readRoute() {
-  const slug = (window.location.pathname || '/').replace(/^\/+|\/+$/g, '');
+  const slug = (window.location.pathname || '/')
+    .replace(/(^|\/)index\.html$/, '')
+    .replace(/^\/+|\/+$/g, '');
   if (!slug) return 'inicio';
-  return ROUTES.indexOf(slug) !== -1 ? slug : 'inicio';
+  return ROUTES.indexOf(slug) !== -1 ? slug : NOT_FOUND;
 }
 
 /* Links shared before the move to real paths still point at #/plataforma.
@@ -186,6 +194,10 @@ function readRoute() {
 
 /** Keeps the served <head> and the client-side navigation showing the same metadata. */
 function syncHead(route) {
+  if (route === NOT_FOUND) {
+    document.title = 'Página no encontrada — ' + (SITE.name || 'Consenty');
+    return;
+  }
   const page = SEO[route];
   if (!page) return;
   const origin = SITE.origin || window.location.origin;
@@ -1713,6 +1725,40 @@ function NormativaScreen({ daysLeft, navigate, mobile }) {
 }
 
 /* ------------------------------------------------------------------ *
+ * Screen: página no encontrada
+ * ------------------------------------------------------------------ */
+
+function NotFoundScreen({ navigate }) {
+  return (
+    <main id="contenido">
+      <Shell pad={`clamp(56px,9vw,120px) ${GUTTER} clamp(64px,9vw,120px)`}>
+        <MonoLabel tone="indigo">Error 404</MonoLabel>
+        <h1 className="cns-product-display" style={{
+          margin: '20px 0 0', maxWidth: '16ch', fontSize: 'clamp(34px,6.4vw,72px)',
+          letterSpacing: '-0.03em', textWrap: 'balance'
+        }}>
+          Página no encontrada
+        </h1>
+        <p className="cns-body-large" style={{
+          margin: '24px 0 0', maxWidth: '58ch', color: 'var(--text-secondary)',
+          fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
+        }}>
+          La dirección que abriste no existe en este sitio. Revisa que esté bien escrita o vuelve al inicio.
+        </p>
+        <div style={{
+          display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '20px 32px', marginTop: 40
+        }}>
+          <Button variant="primary" onClick={() => navigate('inicio')}>Ir al inicio</Button>
+          <a {...navLinkProps('demo', navigate)} style={{ fontSize: 16, color: 'var(--color-ink)' }}>
+            Probar la demo
+          </a>
+        </div>
+      </Shell>
+    </main>
+  );
+}
+
+/* ------------------------------------------------------------------ *
  * Screen: Implementación
  * ------------------------------------------------------------------ */
 
@@ -2697,7 +2743,7 @@ function App() {
       style={{ background: 'var(--surface-page)', maxWidth: '100vw', overflowX: 'hidden' }}
     >
       <SiteHeader route={route} navigate={navigate} mobile={mobile} daysLeft={daysLeft} />
-      {screens[route]}
+      {screens[route] || <NotFoundScreen navigate={navigate} />}
       <SiteFooter navigate={navigate} />
     </div>
   );

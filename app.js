@@ -327,7 +327,7 @@ function DeadlineBar({
     style: {
       whiteSpace: 'nowrap',
       background: 'var(--color-coral)',
-      color: '#fff',
+      color: 'var(--color-ink)',
       padding: '3px 10px',
       borderRadius: 'var(--radius-pill)',
       fontFamily: 'var(--font-mono)',

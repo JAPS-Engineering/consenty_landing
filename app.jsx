@@ -362,7 +362,7 @@ function DeadlineBar({ onNavigate, daysLeft }) {
         </span>
         <span
           style={{
-            whiteSpace: 'nowrap', background: 'var(--color-coral)', color: '#fff', padding: '3px 10px',
+            whiteSpace: 'nowrap', background: 'var(--color-coral)', color: 'var(--color-ink)', padding: '3px 10px',
             borderRadius: 'var(--radius-pill)', fontFamily: 'var(--font-mono)',
             fontSize: 12.5, fontWeight: 600, letterSpacing: '.01em', fontVariantNumeric: 'tabular-nums'
           }}

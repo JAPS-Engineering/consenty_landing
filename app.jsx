@@ -91,6 +91,12 @@ const SITE = (window.CONSENTY_SEO && window.CONSENTY_SEO.site) || {};
 
 const MODULES = [
   {
+    name: 'Registro de actividades (RAT)',
+    description: 'Documenta cómo usa cada área los datos personales y quién responde por cada tratamiento.',
+    bullets: ['Importación desde Excel o CSV', 'Entrevistas guiadas por área', 'Riesgos, aprobaciones e historial de versiones'],
+    ctaLabel: 'Conocer el RAT', anchor: 'rat'
+  },
+  {
     name: 'Captura integrada',
     description: 'Widget, integraciones de formulario y API en los sitios web donde tu empresa pide datos.',
     bullets: ['Widget web con código de verificación', 'Integraciones de formulario, webhooks y API', 'Sello de tiempo, versión y hash'],
@@ -517,7 +523,7 @@ function SiteFooter({ navigate }) {
             fontSize: 'var(--text-card-heading-size)', lineHeight: 'var(--text-card-heading-lh)',
             textWrap: 'balance'
           }}>
-            Consentimiento a prueba de auditoría
+            La privacidad de datos en un solo lugar
           </p>
           <p style={{ margin: '16px 0 0', maxWidth: '44ch', color: 'var(--text-muted)', fontSize: 14, lineHeight: 1.55, textWrap: 'pretty' }}>
             Gestión de consentimientos y derechos de titulares para la Ley 21.719 de Chile.
@@ -1070,7 +1076,7 @@ function useBandActions(navigate, current) {
 function ModuleGrid() {
   return (
     <div style={{
-      display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))', gap: 24
+      display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,460px),1fr))', gap: 24
     }}>
       {MODULES.map((m) => (
         <ProductCard
@@ -1100,20 +1106,20 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
           margin: '0 auto', maxWidth: '16ch', fontSize: 'clamp(38px,8.2vw,96px)',
           letterSpacing: '-0.035em', textWrap: 'balance'
         }}>
-          Consentimiento a prueba de auditoría
+          La privacidad de datos en un solo lugar
         </h1>
         <p className="cns-body-large" style={{
           margin: '24px auto 0', maxWidth: '60ch', color: 'var(--text-secondary)',
           fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
         }}>
-          Captura, prueba y audita el consentimiento de tus clientes desde un solo lugar — sin frenar al
-          negocio. Trazabilidad auditable en tiempo real para un proceso que la ley exige.
+          Organiza tu Registro de Actividades de Tratamiento (RAT), conserva evidencia de los consentimientos y responde las solicitudes de los titulares.
         </p>
         <div style={{
           display: 'flex', flexWrap: 'wrap', justifyContent: 'center', alignItems: 'center',
           gap: '20px 32px', marginTop: 40
         }}>
           <Button variant="primary" {...navLinkProps('demo', navigate)}>Probar la demo</Button>
+          <Button variant="secondary" {...navLinkProps('modulos', navigate, { hash: 'rat' })}>Conocer el RAT</Button>
           <Button variant="secondary" {...navLinkProps('demo', navigate, BOOKING)}>Agendar una reunión</Button>
         </div>
         <div style={{
@@ -1124,7 +1130,7 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
           <span style={{ color: 'var(--border-default)' }}>·</span>
           <span>Implementación acompañada</span>
           <span style={{ color: 'var(--border-default)' }}>·</span>
-          <span>Derechos BARCOP completos</span>
+          <span>Solicitudes de titulares</span>
         </div>
       </Shell>
 
@@ -1237,7 +1243,7 @@ function HomeScreen({ navigate, daysLeft, mobile }) {
           margin: '0 0 clamp(32px,5vw,56px)', maxWidth: '22ch',
           fontSize: 'clamp(30px,4.4vw,48px)', letterSpacing: '-0.025em'
         }}>
-          Tres módulos, un solo registro
+          Cuatro módulos de privacidad
         </h2>
         <ModuleGrid />
       </Shell>
@@ -1339,7 +1345,7 @@ function PlataformaScreen({ navigate, mobile }) {
           margin: '0 0 clamp(32px,5vw,56px)', maxWidth: '22ch',
           fontSize: 'clamp(30px,4.4vw,48px)', letterSpacing: '-0.025em'
         }}>
-          Tres módulos, un solo registro
+          Cuatro módulos de privacidad
         </h2>
         <ModuleGrid />
       </Shell>
@@ -1382,15 +1388,49 @@ function ModulosScreen({ navigate, mobile }) {
           margin: '20px 0 0', maxWidth: '17ch', fontSize: 'clamp(34px,6.4vw,72px)',
           letterSpacing: '-0.03em', textWrap: 'balance'
         }}>
-          Captura, supervisión y autoservicio
+          Del registro a la atención de titulares
         </h1>
         <p className="cns-body-large" style={{
           margin: '24px 0 0', maxWidth: '60ch', color: 'var(--text-secondary)',
           fontSize: 'clamp(16px,1.6vw,18px)', textWrap: 'pretty'
         }}>
-          Tres componentes que cubren el ciclo completo del consentimiento: dónde se pide, quién lo
-          supervisa y cómo lo ejerce el titular.
+          Empieza por documentar qué datos usa tu organización. Agrega la gestión del consentimiento y las solicitudes de titulares según tus necesidades.
         </p>
+      </Shell>
+
+      <Shell pad={`clamp(48px,7vw,100px) ${GUTTER} 0`}>
+        <section id="rat" style={{
+          display: 'grid', gap: 'clamp(32px,5vw,72px)', alignItems: 'center', scrollMarginTop: 100,
+          gridTemplateColumns: mobile ? '1fr' : 'minmax(0,6fr) minmax(360px,5fr)'
+        }}>
+          <div>
+            <MonoLabel>Componente 1 · RAT</MonoLabel>
+            <h2 className="cns-section-heading" style={{ margin: '16px 0', fontSize: 'clamp(28px,4.2vw,48px)', textWrap: 'balance' }}>
+              Registro de Actividades de Tratamiento
+            </h2>
+            <p className="cns-body-large" style={{ color: 'var(--text-secondary)', marginBottom: 28 }}>
+              Importa tu Excel o CSV y revisa cada fila antes de guardarla. También puedes invitar a cada área a completar una entrevista guiada. Evalúa los riesgos, solicita la aprobación y consulta las versiones anteriores de cada actividad.
+            </p>
+            <Button variant="secondary" {...navLinkProps('demo', navigate, BOOKING)}>Agendar una reunión sobre el RAT</Button>
+          </div>
+          <div style={{ padding: 'clamp(20px,3vw,40px)', background: 'var(--surface-card-stone)', borderRadius: 'var(--radius-sm)' }}>
+            <MonoLabel tone="indigo">Ejemplo de actividad</MonoLabel>
+            <h3 style={{ fontSize: 24, margin: '16px 0 24px' }}>Entrega de pedidos</h3>
+            <dl style={{ margin: 0 }}>
+              {[
+                ['Área responsable', 'Operaciones'],
+                ['Finalidad', 'Coordinar el despacho y confirmar la recepción'],
+                ['Datos personales', 'Nombre, dirección y teléfono'],
+                ['Destinatario', 'Empresa de transporte']
+              ].map(([label, value]) => (
+                <div key={label} style={{ padding: '14px 0', borderTop: '1px solid var(--border-default)' }}>
+                  <dt style={{ fontSize: 14, color: 'var(--text-secondary)' }}>{label}</dt>
+                  <dd style={{ margin: '6px 0 0', lineHeight: 1.45 }}>{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </section>
       </Shell>
 
       {/* Componente 1 — captura: the widget, live, inside a customer's form */}
@@ -1400,7 +1440,7 @@ function ModulosScreen({ navigate, mobile }) {
           gridTemplateColumns: mobile ? '1fr' : 'minmax(0,6fr) minmax(360px,5fr)'
         }}>
           <div style={{ minWidth: 0 }}>
-            <MonoLabel>Componente 1</MonoLabel>
+            <MonoLabel>Componente 2</MonoLabel>
             <h2 className="cns-section-heading" style={{
               margin: '16px 0 0', maxWidth: '20ch', fontSize: 'clamp(28px,4.2vw,48px)',
               letterSpacing: '-0.025em', textWrap: 'balance'
@@ -1442,7 +1482,7 @@ function ModulosScreen({ navigate, mobile }) {
       {/* Componente 2 — Panel DPO */}
       <Shell pad={`clamp(64px,9vw,120px) ${GUTTER} 0`}>
         <div id="panel">
-          <MonoLabel>Componente 2</MonoLabel>
+          <MonoLabel>Componente 3</MonoLabel>
           <h2 className="cns-section-heading" style={{
             margin: '16px 0 24px', maxWidth: '22ch', fontSize: 'clamp(28px,4.2vw,48px)',
             letterSpacing: '-0.025em', textWrap: 'balance'
@@ -1487,7 +1527,7 @@ function ModulosScreen({ navigate, mobile }) {
       {/* Componente 3 — Portal del titular */}
       <Shell pad={`clamp(64px,9vw,120px) ${GUTTER} clamp(64px,9vw,120px)`}>
         <div id="portal">
-          <MonoLabel>Componente 3</MonoLabel>
+          <MonoLabel>Componente 4</MonoLabel>
           <h2 className="cns-section-heading" style={{
             margin: '16px 0 24px', maxWidth: '24ch', fontSize: 'clamp(28px,4.2vw,48px)',
             letterSpacing: '-0.025em', textWrap: 'balance'

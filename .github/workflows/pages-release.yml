@@ -1,0 +1,60 @@
+name: Publicar Consenty
+on:
+  workflow_dispatch:
+    inputs:
+      sha_probado:
+        description: SHA completo validado en local
+        required: true
+        type: string
+      evidencia_local:
+        description: Pruebas locales y enlace al PR
+        required: true
+        type: string
+permissions:
+  contents: read
+concurrency:
+  group: pages
+  cancel-in-progress: false
+jobs:
+  validar-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Verificar versión de publicación
+        env:
+          RAMA_RELEASE: main
+          SHA_PROBADO: ${{ inputs.sha_probado }}
+          EVIDENCIA_LOCAL: ${{ inputs.evidencia_local }}
+        run: |
+          test "$GITHUB_REF" = "refs/heads/$RAMA_RELEASE"
+          test "$SHA_PROBADO" = "$GITHUB_SHA"
+          test -n "${EVIDENCIA_LOCAL//[[:space:]]/}"
+  preparar:
+    needs: validar-release
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Empaquetar solo los archivos públicos
+        run: |
+          mkdir _site
+          cp -R .nojekyll 404.html CNAME _ds app-demo app.js assets demo implementacion index.html manifest.webmanifest modulos normativa plataforma privacidad robots.txt seo.js sitemap.xml vendor verificacion _site/
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: _site
+  publicar:
+    needs: [validar-release, preparar]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/deploy-pages@v4
+        id: deployment

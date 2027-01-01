@@ -12,8 +12,8 @@
     "inicio": {
       "path": "/",
       "nav": "Inicio",
-      "title": "Consenty | Consentimiento a prueba de auditoría",
-      "description": "Captura, prueba y audita el consentimiento de tus clientes desde un solo lugar. Prueba la aplicación real en tu navegador y cumple la Ley 21.719 sin frenar al negocio."
+      "title": "Consenty | RAT, consentimientos y derechos",
+      "description": "Organiza tu Registro de Actividades de Tratamiento (RAT), conserva evidencia del consentimiento y gestiona solicitudes de titulares con Consenty."
     },
     "plataforma": {
       "path": "/plataforma/",
@@ -25,7 +25,7 @@
       "path": "/modulos/",
       "nav": "Módulos",
       "title": "Módulos — Consenty",
-      "description": "Captura integrada en cada punto de contacto, panel DPO para supervisar consentimientos y plazos, y portal de titulares con los seis derechos BARCOP."
+      "description": "Conoce el Registro de Actividades de Tratamiento (RAT), la captura de consentimiento, el panel DPO y el portal de titulares de Consenty."
     },
     "normativa": {
       "path": "/normativa/",

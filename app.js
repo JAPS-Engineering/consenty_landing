@@ -89,6 +89,12 @@ const ROUTES = NAV.map(([r]) => r).concat('demo', 'verificacion', 'privacidad');
 const SEO = window.CONSENTY_SEO && window.CONSENTY_SEO.pages || {};
 const SITE = window.CONSENTY_SEO && window.CONSENTY_SEO.site || {};
 const MODULES = [{
+  name: 'Registro de actividades (RAT)',
+  description: 'Documenta cómo usa cada área los datos personales y quién responde por cada tratamiento.',
+  bullets: ['Importación desde Excel o CSV', 'Entrevistas guiadas por área', 'Riesgos, aprobaciones e historial de versiones'],
+  ctaLabel: 'Conocer el RAT',
+  anchor: 'rat'
+}, {
   name: 'Captura integrada',
   description: 'Widget, integraciones de formulario y API en los sitios web donde tu empresa pide datos.',
   bullets: ['Widget web con código de verificación', 'Integraciones de formulario, webhooks y API', 'Sello de tiempo, versión y hash'],
@@ -321,7 +327,7 @@ function DeadlineBar({
     style: {
       whiteSpace: 'nowrap',
       background: 'var(--color-coral)',
-      color: '#fff',
+      color: 'var(--color-ink)',
       padding: '3px 10px',
       borderRadius: 'var(--radius-pill)',
       fontFamily: 'var(--font-mono)',
@@ -563,7 +569,7 @@ function SiteFooter({
       lineHeight: 'var(--text-card-heading-lh)',
       textWrap: 'balance'
     }
-  }, "Consentimiento a prueba de auditor\xEDa"), React.createElement("p", {
+  }, "La privacidad de datos en un solo lugar"), React.createElement("p", {
     style: {
       margin: '16px 0 0',
       maxWidth: '44ch',
@@ -1255,7 +1261,7 @@ function ModuleGrid() {
   return React.createElement("div", {
     style: {
       display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,300px),1fr))',
+      gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,460px),1fr))',
       gap: 24
     }
   }, MODULES.map(m => React.createElement(ProductCard, {
@@ -1291,7 +1297,7 @@ function HomeScreen({
       letterSpacing: '-0.035em',
       textWrap: 'balance'
     }
-  }, "Consentimiento a prueba de auditor\xEDa"), React.createElement("p", {
+  }, "La privacidad de datos en un solo lugar"), React.createElement("p", {
     className: "cns-body-large",
     style: {
       margin: '24px auto 0',
@@ -1300,7 +1306,7 @@ function HomeScreen({
       fontSize: 'clamp(16px,1.6vw,18px)',
       textWrap: 'pretty'
     }
-  }, "Captura, prueba y audita el consentimiento de tus clientes desde un solo lugar \u2014 sin frenar al negocio. Trazabilidad auditable en tiempo real para un proceso que la ley exige."), React.createElement("div", {
+  }, "Organiza tu Registro de Actividades de Tratamiento (RAT), conserva evidencia de los consentimientos y responde las solicitudes de los titulares."), React.createElement("div", {
     style: {
       display: 'flex',
       flexWrap: 'wrap',
@@ -1312,6 +1318,10 @@ function HomeScreen({
   }, React.createElement(Button, _extends({
     variant: "primary"
   }, navLinkProps('demo', navigate)), "Probar la demo"), React.createElement(Button, _extends({
+    variant: "secondary"
+  }, navLinkProps('modulos', navigate, {
+    hash: 'rat'
+  })), "Conocer el RAT"), React.createElement(Button, _extends({
     variant: "secondary"
   }, navLinkProps('demo', navigate, BOOKING)), "Agendar una reuni\xF3n")), React.createElement("div", {
     style: {
@@ -1332,7 +1342,7 @@ function HomeScreen({
     style: {
       color: 'var(--border-default)'
     }
-  }, "\xB7"), React.createElement("span", null, "Derechos BARCOP completos"))), React.createElement(Shell, {
+  }, "\xB7"), React.createElement("span", null, "Solicitudes de titulares"))), React.createElement(Shell, {
     pad: `clamp(40px,7vw,80px) ${GUTTER} 0`
   }, React.createElement(LiveHero, {
     mobile: mobile,
@@ -1481,7 +1491,7 @@ function HomeScreen({
       fontSize: 'clamp(30px,4.4vw,48px)',
       letterSpacing: '-0.025em'
     }
-  }, "Tres m\xF3dulos, un solo registro"), React.createElement(ModuleGrid, null)));
+  }, "Cuatro m\xF3dulos de privacidad"), React.createElement(ModuleGrid, null)));
 }
 const PILAR_SCREENS = [{
   scene: 'empresa-solicitud-detalle',
@@ -1590,7 +1600,7 @@ function PlataformaScreen({
       fontSize: 'clamp(30px,4.4vw,48px)',
       letterSpacing: '-0.025em'
     }
-  }, "Tres m\xF3dulos, un solo registro"), React.createElement(ModuleGrid, null)));
+  }, "Cuatro m\xF3dulos de privacidad"), React.createElement(ModuleGrid, null)));
 }
 function MailNote({
   mail
@@ -1643,7 +1653,7 @@ function ModulosScreen({
       letterSpacing: '-0.03em',
       textWrap: 'balance'
     }
-  }, "Captura, supervisi\xF3n y autoservicio"), React.createElement("p", {
+  }, "Del registro a la atenci\xF3n de titulares"), React.createElement("p", {
     className: "cns-body-large",
     style: {
       margin: '24px 0 0',
@@ -1652,7 +1662,66 @@ function ModulosScreen({
       fontSize: 'clamp(16px,1.6vw,18px)',
       textWrap: 'pretty'
     }
-  }, "Tres componentes que cubren el ciclo completo del consentimiento: d\xF3nde se pide, qui\xE9n lo supervisa y c\xF3mo lo ejerce el titular.")), React.createElement(Shell, {
+  }, "Empieza por documentar qu\xE9 datos usa tu organizaci\xF3n. Agrega la gesti\xF3n del consentimiento y las solicitudes de titulares seg\xFAn tus necesidades.")), React.createElement(Shell, {
+    pad: `clamp(48px,7vw,100px) ${GUTTER} 0`
+  }, React.createElement("section", {
+    id: "rat",
+    style: {
+      display: 'grid',
+      gap: 'clamp(32px,5vw,72px)',
+      alignItems: 'center',
+      scrollMarginTop: 100,
+      gridTemplateColumns: mobile ? '1fr' : 'minmax(0,6fr) minmax(360px,5fr)'
+    }
+  }, React.createElement("div", null, React.createElement(MonoLabel, null, "Componente 1 \xB7 RAT"), React.createElement("h2", {
+    className: "cns-section-heading",
+    style: {
+      margin: '16px 0',
+      fontSize: 'clamp(28px,4.2vw,48px)',
+      textWrap: 'balance'
+    }
+  }, "Registro de Actividades de Tratamiento"), React.createElement("p", {
+    className: "cns-body-large",
+    style: {
+      color: 'var(--text-secondary)',
+      marginBottom: 28
+    }
+  }, "Importa tu Excel o CSV y revisa cada fila antes de guardarla. Tambi\xE9n puedes invitar a cada \xE1rea a completar una entrevista guiada. Eval\xFAa los riesgos, solicita la aprobaci\xF3n y consulta las versiones anteriores de cada actividad."), React.createElement(Button, _extends({
+    variant: "secondary"
+  }, navLinkProps('demo', navigate, BOOKING)), "Agendar una reuni\xF3n sobre el RAT")), React.createElement("div", {
+    style: {
+      padding: 'clamp(20px,3vw,40px)',
+      background: 'var(--surface-card-stone)',
+      borderRadius: 'var(--radius-sm)'
+    }
+  }, React.createElement(MonoLabel, {
+    tone: "indigo"
+  }, "Ejemplo de actividad"), React.createElement("h3", {
+    style: {
+      fontSize: 24,
+      margin: '16px 0 24px'
+    }
+  }, "Entrega de pedidos"), React.createElement("dl", {
+    style: {
+      margin: 0
+    }
+  }, [['Área responsable', 'Operaciones'], ['Finalidad', 'Coordinar el despacho y confirmar la recepción'], ['Datos personales', 'Nombre, dirección y teléfono'], ['Destinatario', 'Empresa de transporte']].map(([label, value]) => React.createElement("div", {
+    key: label,
+    style: {
+      padding: '14px 0',
+      borderTop: '1px solid var(--border-default)'
+    }
+  }, React.createElement("dt", {
+    style: {
+      fontSize: 14,
+      color: 'var(--text-secondary)'
+    }
+  }, label), React.createElement("dd", {
+    style: {
+      margin: '6px 0 0',
+      lineHeight: 1.45
+    }
+  }, value))))))), React.createElement(Shell, {
     pad: `clamp(48px,7vw,100px) ${GUTTER} 0`
   }, React.createElement("div", {
     id: "captura",
@@ -1666,7 +1735,7 @@ function ModulosScreen({
     style: {
       minWidth: 0
     }
-  }, React.createElement(MonoLabel, null, "Componente 1"), React.createElement("h2", {
+  }, React.createElement(MonoLabel, null, "Componente 2"), React.createElement("h2", {
     className: "cns-section-heading",
     style: {
       margin: '16px 0 0',
@@ -1721,7 +1790,7 @@ function ModulosScreen({
     pad: `clamp(64px,9vw,120px) ${GUTTER} 0`
   }, React.createElement("div", {
     id: "panel"
-  }, React.createElement(MonoLabel, null, "Componente 2"), React.createElement("h2", {
+  }, React.createElement(MonoLabel, null, "Componente 3"), React.createElement("h2", {
     className: "cns-section-heading",
     style: {
       margin: '16px 0 24px',
@@ -1776,7 +1845,7 @@ function ModulosScreen({
     pad: `clamp(64px,9vw,120px) ${GUTTER} clamp(64px,9vw,120px)`
   }, React.createElement("div", {
     id: "portal"
-  }, React.createElement(MonoLabel, null, "Componente 3"), React.createElement("h2", {
+  }, React.createElement(MonoLabel, null, "Componente 4"), React.createElement("h2", {
     className: "cns-section-heading",
     style: {
       margin: '16px 0 24px',
